@@ -1034,12 +1034,15 @@ $("#setAiKeysClear").onclick = () => {
 
 
 
-$("#aiKeysClear").onclick = () => {
-  localStorage.removeItem(AI_KEYS_STORAGE);
-  $("#aiKeysInput").value = "";
-  updateAiKeysStatus();
-  toast("Kalitlar tozalandi");
-};
+if ($("#aiKeysClear")) {
+  $("#aiKeysClear").onclick = () => {
+    localStorage.removeItem(AI_KEYS_STORAGE);
+    if ($("#aiKeysInput")) $("#aiKeysInput").value = "";
+    if ($("#setAiKeysInput")) $("#setAiKeysInput").value = "";
+    updateAiKeysStatus();
+    toast("Kalitlar tozalandi");
+  };
+}
 
 updateAiKeysStatus();
 
