@@ -2,237 +2,619 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080918">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060a1c">
 <title>Testxona — onlayn testlar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0a0b1f;--tx:#f3f4ff;--mut:#a3a7d1;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);
---v:#7c5cff;--c:#22d3ee;--p:#ff5fa2;--sun:#ffd23f;--ok:#34e8a0;--bad:#ff6b73;--r:22px;
---g1:linear-gradient(135deg,#7c5cff,#22d3ee);--g2:linear-gradient(135deg,#ffd23f,#ff5fa2)}
+:root{
+  --bg:#060a1c;--panel:rgba(18,26,62,.62);--panel2:rgba(255,255,255,.04);
+  --line:rgba(129,140,248,.18);--line2:rgba(255,255,255,.09);
+  --tx:#eef1ff;--mut:#98a2cf;--ind:#6366f1;--blue:#3b82f6;--vio:#8b5cf6;
+  --ok:#34d399;--bad:#f87171;--warn:#fbbf24;--r:18px;--r2:12px;
+  --g:linear-gradient(135deg,#6366f1 0%,#3b82f6 100%);
+  --g2:linear-gradient(135deg,#8b5cf6 0%,#6366f1 100%);
+  --sh:0 18px 50px rgba(2,6,23,.45);
+}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;color-scheme:dark}
-body{margin:0;background:#080918;color:var(--tx);font:500 16px/1.55 Manrope,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
-body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
-body::before{width:70vmax;height:70vmax;left:-25vmax;top:-25vmax;background:radial-gradient(circle,#6b46ff,transparent 65%)}
-body::after{width:60vmax;height:60vmax;right:-22vmax;bottom:-22vmax;background:radial-gradient(circle,#06b6d4,#ff5fa2 55%,transparent 70%);animation-delay:-6s}
-@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
-@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
-h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;line-height:1.08;margin:0 0 .5em;letter-spacing:-.02em}
-h1{font-size:clamp(2.3rem,9vw,3.9rem);font-weight:800;background:linear-gradient(120deg,#fff 20%,#b9a8ff 55%,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
-h2{font-size:1.5rem;font-weight:800}h3{font-size:1.2rem;font-weight:600}
+html{-webkit-text-size-adjust:100%;color-scheme:dark;scroll-behavior:smooth}
+body{margin:0;color:var(--tx);font:400 16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden;
+  background:radial-gradient(1100px 560px at 8% -8%,rgba(99,102,241,.22),transparent 60%),radial-gradient(900px 480px at 100% 0,rgba(59,130,246,.13),transparent 55%),var(--bg);background-attachment:fixed}
+h1,h2,h3,h4{margin:0 0 .45em;line-height:1.2;letter-spacing:-.015em;font-weight:700}
+h1{font-size:clamp(1.8rem,5.5vw,2.7rem);font-weight:800}
+h2{font-size:1.25rem}h3{font-size:1.05rem}
+p{margin:0 0 .8em}
 [hidden]{display:none!important}
-.wrap{max-width:880px;margin:0 auto;padding:12px 16px 60px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;max-width:880px;margin:0 auto}
-.logo{font:800 1.5rem "Bricolage Grotesque",sans-serif;display:flex;align-items:center;gap:10px;letter-spacing:-.02em}
-.logo i{width:34px;height:34px;background:var(--g1);border-radius:11px;box-shadow:0 0 28px rgba(124,92,255,.7);display:grid;place-items:center;font-style:normal;font-size:1.05rem}
-.logo i::after{content:"✦";color:#fff}
-#userBox{flex-wrap:nowrap;gap:8px}
-#userEmail{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem}
-.card{background:var(--card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);padding:22px;margin-bottom:18px;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
-#aiCard,#topicCard{position:relative;border-color:transparent;background:linear-gradient(#14152e,#14152e) padding-box,linear-gradient(135deg,#7c5cff,#22d3ee,#ff5fa2) border-box;border:1.5px solid transparent}
-#aiCard::before,#topicCard::before{content:"AI";position:absolute;top:-12px;right:18px;background:var(--g2);color:#1a1030;font:800 .8rem "Bricolage Grotesque";padding:4px 14px;border-radius:99px;box-shadow:0 6px 20px rgba(255,95,162,.5)}
-label.f{display:block;font-weight:700;font-size:.85rem;margin:14px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
-input,textarea,select{width:100%;font:inherit;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:13px 14px;transition:.2s}
-input::placeholder,textarea::placeholder{color:#7d81ad}
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 4px rgba(34,211,238,.18)}
-select option{background:#14152e}
-textarea{resize:vertical}
-input[type=file]{padding:10px;border-style:dashed;border-width:2px;cursor:pointer;color:var(--mut)}
-input[type=file]::file-selector-button{font:700 .9rem Manrope;border:0;border-radius:10px;padding:9px 14px;margin-right:10px;color:#fff;background:var(--g1);cursor:pointer}
-button{font:700 1rem Manrope,sans-serif;cursor:pointer;border:0;border-radius:14px;padding:13px 22px;background:var(--g1);color:#fff;box-shadow:0 8px 26px rgba(124,92,255,.45);transition:transform .15s,box-shadow .2s,filter .2s}
-button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 12px 34px rgba(34,211,238,.4)}
-button:active:not(:disabled){transform:scale(.97)}
-button:focus-visible{outline:3px solid var(--c);outline-offset:3px}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.alt{background:rgba(255,255,255,.08);border:1px solid var(--line);box-shadow:none;color:var(--tx)}
-button.sun{background:var(--g2);color:#24102a;box-shadow:0 8px 26px rgba(255,95,162,.4)}
-button.link{background:none;box-shadow:none;color:var(--c);padding:6px;text-decoration:underline}
-button.sm{padding:8px 14px;font-size:.88rem;border-radius:11px}
-button.danger{color:var(--bad)}
+button,input,select,textarea{font:inherit;color:inherit}
+.ic{width:1.15em;height:1.15em;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mut{color:var(--mut)}
+.sm-t{font-size:.85rem}
+
+/* ---------- tugmalar ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:var(--r2);font-weight:600;font-size:.95rem;cursor:pointer;color:#fff;background:var(--g);box-shadow:0 8px 22px rgba(79,70,229,.32);transition:transform .15s,filter .2s,box-shadow .2s,background .2s;text-decoration:none;white-space:nowrap}
+.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.nav a:focus-visible,.mcard:focus-visible,.stat:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
+.btn.ghost{background:var(--panel2);border:1px solid var(--line2);box-shadow:none;color:var(--tx)}
+.btn.ghost:hover:not(:disabled){background:rgba(255,255,255,.08)}
+.btn.vio{background:var(--g2)}
+.btn.ok{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 8px 22px rgba(16,185,129,.25)}
+.btn.danger{color:var(--bad)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:.88rem;border-radius:10px}
+.btn.icon{padding:0;width:40px;min-height:40px}
+.btn.icon.sm{width:36px;min-height:36px}
+.btn.link{background:none;box-shadow:none;color:#93c5fd;padding:0 6px;min-height:36px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grow{flex:1;min-width:0}
-.mut{color:var(--mut);font-size:.95rem}
-.msg{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--sun);color:#1b1230;font-weight:700}
-.msg.err{background:#ffd9dc;color:#7a1118}
-.hero{display:grid;gap:30px;align-items:center;padding-top:10px}
-@media(min-width:760px){.hero{grid-template-columns:1.15fr .85fr}}
+
+/* ---------- formalar ---------- */
+label.f{display:block;font-weight:600;font-size:.82rem;margin:16px 0 6px;color:var(--mut);letter-spacing:.02em}
+input,textarea,select{width:100%;font-size:1rem;color:var(--tx);background:rgba(8,13,38,.7);border:1px solid var(--line2);border-radius:var(--r2);padding:12px 14px;transition:border-color .2s,box-shadow .2s;min-height:46px}
+textarea{resize:vertical;min-height:70px}
+input::placeholder,textarea::placeholder{color:#6872a3}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#6d7bff;box-shadow:0 0 0 3px rgba(99,102,241,.25)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2398a2cf' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+select option{background:#0d1434}
+input[type=radio]{appearance:none;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;border:2px solid #4b5688;background:transparent;flex:none;cursor:pointer;display:grid;place-content:center;transition:.15s}
+input[type=radio]::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ok);transform:scale(0);transition:transform .15s}
+input[type=radio]:checked{border-color:var(--ok)}
+input[type=radio]:checked::after{transform:scale(1)}
+
+/* ---------- kartalar ---------- */
+.card{background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.05);padding:22px;margin-bottom:18px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-h h2,.card-h h3{margin:0;display:flex;align-items:center;gap:10px}
+.card-h h2 .ic,.card-h h3 .ic{color:#a5b4fc}
+.msg{margin:14px 0 0;padding:12px 14px;border-radius:var(--r2);background:rgba(99,102,241,.16);border:1px solid rgba(129,140,248,.35);color:#dfe4ff;font-weight:500;font-size:.95rem}
+.msg.err{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.4);color:#fecaca}
+.msg.good{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.4);color:#bbf7d0}
+.pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:99px;font-weight:700;font-size:.8rem;background:rgba(251,191,36,.16);color:#fcd34d}
+.pill.g{background:rgba(52,211,153,.16);color:#6ee7b7}.pill.r{background:rgba(248,113,113,.16);color:#fca5a5}.pill.b{background:rgba(99,102,241,.2);color:#c7d2fe}
+
+/* ---------- AUTH ---------- */
+#v-auth{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.auth{display:grid;gap:34px;align-items:center;width:100%;max-width:1000px}
+@media(min-width:860px){.auth{grid-template-columns:1.1fr .9fr}}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.4rem;letter-spacing:-.02em}
+.brand i{width:42px;height:42px;border-radius:13px;background:var(--g);display:grid;place-items:center;box-shadow:0 8px 24px rgba(79,70,229,.45);font-style:normal}
+.brand i .ic{width:22px;height:22px}
+.brand small{display:block;font-weight:500;font-size:.78rem;color:var(--mut);letter-spacing:0;margin-top:-2px}
+.auth h1{margin:22px 0 12px;background:linear-gradient(120deg,#fff 30%,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.chips span{padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:700;font-size:.85rem}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);margin-bottom:20px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.tabs button{padding:11px 4px;font-size:.82rem;border-radius:99px;background:none;box-shadow:none;color:var(--mut)}
-.tabs button.on{background:var(--g1);color:#fff;box-shadow:0 6px 22px rgba(124,92,255,.55)}
-.qb{border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;background:rgba(255,255,255,.04);animation:rise .4s both}
-.qb-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.chips span{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:99px;background:var(--panel2);border:1px solid var(--line2);font-weight:600;font-size:.85rem}
+.chips .ic{color:#a5b4fc}
+
+/* ---------- ILOVA QOBIGʻI ---------- */
+.app{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 16px;border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(10,16,48,.85),rgba(6,10,28,.9));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.side .brand{padding:0 8px 22px}
+.nav{display:flex;flex-direction:column;gap:4px;overflow-y:auto;flex:1}
+.nav a{display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:12px;color:#b4bce3;text-decoration:none;font-weight:500;font-size:.95rem;cursor:pointer;transition:.15s;border:1px solid transparent}
+.nav a:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav a.on{background:linear-gradient(135deg,rgba(99,102,241,.95),rgba(59,130,246,.85));color:#fff;box-shadow:0 8px 22px rgba(79,70,229,.32)}
+.nav a .ic{width:20px;height:20px}
+.nav hr{border:0;border-top:1px solid var(--line2);margin:10px 6px;width:calc(100% - 12px)}
+.sidefoot{border-top:1px solid var(--line2);padding-top:14px;margin-top:10px}
+.me{display:flex;align-items:center;gap:11px;padding:6px 8px 12px}
+.me .t{min-width:0}.me b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me small{display:block;color:var(--mut);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.95rem;color:#fff;background:var(--g2);flex:none}
+.main{min-width:0}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:14px 28px;background:rgba(6,10,28,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line2)}
+.top .brand{display:none}
+.search{position:relative;flex:1;max-width:520px}
+.search .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+.search input{padding-left:42px;border-radius:99px;background:rgba(14,21,56,.8)}
+.who{display:flex;align-items:center;gap:10px;margin-left:auto;background:none;border:0;cursor:pointer;padding:4px 6px;border-radius:99px}
+.who:hover{background:rgba(255,255,255,.05)}
+.who span.n{font-weight:600;font-size:.92rem;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page{padding:26px 28px 60px;max-width:1180px;margin:0 auto}
+.page>section>h1.ph{font-size:1.6rem;margin-bottom:4px}
+.page-h{margin-bottom:20px}
+.page-h p{color:var(--mut);margin:0}
+
+/* ---------- BOSH SAHIFA ---------- */
+.hero{position:relative;overflow:hidden;display:grid;gap:10px;align-items:center;padding:30px;border-radius:22px;margin-bottom:18px;border:1px solid rgba(129,140,248,.3);background:radial-gradient(500px 260px at 85% 0,rgba(139,92,246,.45),transparent 70%),linear-gradient(135deg,#1e1b6b 0%,#1a2a85 55%,#14307a 100%);box-shadow:var(--sh)}
+@media(min-width:760px){.hero{grid-template-columns:1.2fr .8fr}}
+.hero h1{font-size:clamp(1.55rem,4.5vw,2.25rem);margin-bottom:10px}
+.hero p{color:#c7cdf2;max-width:46ch}
+.hero svg{width:100%;max-width:340px;justify-self:center}
+@media(max-width:759px){.hero svg{display:none}.hero{padding:22px}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+@media(max-width:980px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);cursor:pointer;text-align:left;transition:.18s;color:var(--tx)}
+.stat:hover{transform:translateY(-2px);border-color:rgba(165,180,252,.4)}
+.sic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff}
+.sic .ic{width:22px;height:22px}
+.c1 .sic{background:linear-gradient(135deg,#6366f1,#4f46e5)}.c2 .sic{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+.c3 .sic{background:linear-gradient(135deg,#10b981,#059669)}.c4 .sic{background:linear-gradient(135deg,#8b5cf6,#7c3aed)}
+.sv{min-width:0;flex:1}.sv b{display:block;font-size:1.55rem;line-height:1.1;font-weight:800}.sv small{color:var(--mut);font-size:.85rem}
+.sar{color:#8e98d1;display:grid;place-items:center}
+@media(max-width:520px){.stat{padding:12px;gap:10px}.sic{width:40px;height:40px}.sv b{font-size:1.3rem}.sar{display:none}}
+.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.methods{grid-template-columns:1fr}}
+.mcard{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel2);cursor:pointer;color:var(--tx);transition:.18s;position:relative}
+.mcard:hover{transform:translateY(-2px);border-color:rgba(165,180,252,.45);background:rgba(255,255,255,.06)}
+.mcard.on{border-color:#7c8cff;background:rgba(99,102,241,.14);box-shadow:0 0 0 3px rgba(99,102,241,.2)}
+.mcard .mi{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;margin-bottom:6px}
+.mcard .mi .ic{width:24px;height:24px}
+.m-topic .mi{background:var(--g2)}.m-file .mi{background:linear-gradient(135deg,#3b82f6,#0ea5e9)}.m-manual .mi{background:linear-gradient(135deg,#10b981,#059669)}
+.mcard b{font-size:1.02rem}.mcard span.d{color:var(--mut);font-size:.88rem}
+.mcard .go{margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.88rem;color:#a5b4fc}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:980px){.two{grid-template-columns:1fr}}
+.trow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}
+.trow:first-of-type{border-top:0}
+.tic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none}
+.tic .ic{width:20px;height:20px}
+.tt{flex:1;min-width:0}.tt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.tt small{color:var(--mut);font-size:.82rem}
+.acts{display:flex;gap:6px;flex:none}
+@media(max-width:560px){.trow{flex-wrap:wrap}.acts{width:100%;justify-content:flex-end}}
+.rrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line2)}
+.rrow:first-of-type{border-top:0}
+.rrow .tt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp{width:44px;text-align:right;font-weight:700;font-size:.92rem}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;width:90px;flex:none}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--g)}
+.bar i.g{background:linear-gradient(90deg,#10b981,#34d399)}.bar i.y{background:linear-gradient(90deg,#f59e0b,#fbbf24)}.bar i.r{background:linear-gradient(90deg,#ef4444,#f87171)}
+@media(max-width:420px){.bar{width:56px}}
+.empty{text-align:center;padding:30px 12px;color:var(--mut)}
+.empty .ic{width:34px;height:34px;color:#7783bd;margin-bottom:8px}
+.empty p{margin:0 0 12px}
+
+/* ---------- TEST YARATISH ---------- */
+.panel{animation:fade .3s both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:26px 14px;border:2px dashed rgba(129,140,248,.4);border-radius:var(--r);background:rgba(99,102,241,.06);cursor:pointer;transition:.18s}
+.drop:hover,.drop:focus-within{background:rgba(99,102,241,.12);border-color:#7c8cff}
+.drop .ic{width:30px;height:30px;color:#a5b4fc}
+.drop b{word-break:break-all}.drop small{color:var(--mut)}
+.qb{border:1px solid var(--line2);border-radius:16px;padding:16px;margin:14px 0;background:var(--panel2);animation:fade .3s both}
+.qb-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+.qb-h b{color:#c7d2fe}
 .opt{display:flex;align-items:center;gap:10px;margin-top:10px}
-.opt input[type=radio]{width:22px;height:22px;accent-color:var(--ok);flex:none;padding:0}
-.L{font:800 1rem "Bricolage Grotesque";width:30px;height:30px;border-radius:50%;background:var(--g2);color:#24102a;display:grid;place-items:center;flex:none}
+.opt .ot{flex:1;min-width:0}
+.L{width:30px;height:30px;border-radius:50%;background:var(--g2);color:#fff;display:grid;place-items:center;flex:none;font-weight:700;font-size:.85rem}
+.addo{margin-top:12px}
 .link-box{display:flex;gap:8px;margin-top:12px}
-.link-box input{font-size:.85rem;padding:10px 12px}
+.link-box input{font-size:.88rem}
+.hint{color:var(--mut);font-size:.88rem;margin:12px 0 0}
+
+/* ---------- MENING TESTLARIM ---------- */
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.tgrid{grid-template-columns:1fr}}
+.tcard{margin:0;display:flex;flex-direction:column;gap:6px}
+.tcard h3{margin:0;word-break:break-word}
+.tcard .meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mut);font-size:.85rem}
+.tcard .meta span{display:inline-flex;align-items:center;gap:6px}
+.tcard .row{margin-top:10px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar select{width:auto;min-width:150px;flex:1;max-width:240px}
+.qchip{display:inline-flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:99px;background:rgba(99,102,241,.18);border:1px solid rgba(129,140,248,.4);font-size:.88rem;font-weight:600}
+.qchip button{background:none;border:0;cursor:pointer;color:inherit;display:grid;place-items:center;padding:4px;border-radius:50%}
+
+/* ---------- NATIJALAR ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel)}
+.kpi b{display:block;font-size:1.5rem;font-weight:800;line-height:1.15}.kpi small{color:var(--mut);font-size:.82rem}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media(max-width:860px){.charts{grid-template-columns:1fr}}
+.charts .card{margin:0}
+.vbars{display:flex;align-items:flex-end;gap:12px;height:150px;padding-top:8px}
+.vb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;min-width:0}
+.vb i{display:block;width:100%;max-width:56px;border-radius:10px 10px 4px 4px;min-height:4px;transition:height .5s}
+.vb b{font-size:.9rem}.vb small{color:var(--mut);font-size:.74rem;text-align:center}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:4px 10px;align-items:center;margin-bottom:12px}
+.hbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem}
+.hbar b{text-align:right;font-size:.9rem}
+.hbar .bar{grid-column:1/3;width:100%}
 .tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
-th{font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
-tr:hover td{background:rgba(255,255,255,.04)}
-.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:800;font-size:.85rem;background:var(--sun);color:#1b1230}
-.pill.g{background:var(--ok)}.pill.r{background:#ff8c93}
-details summary{cursor:pointer;padding:6px 0}
+.tbl{width:100%;border-collapse:collapse;min-width:640px}
+.tbl th,.tbl td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.tbl th{font-size:.74rem;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;font-weight:600;white-space:nowrap}
+.tbl tbody tr:hover td{background:rgba(255,255,255,.03)}
+.pc{display:flex;align-items:center;gap:10px}
+.pc .bar{width:70px}
+@media(max-width:720px){
+  .tbl{min-width:0}.tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{border:1px solid var(--line2);border-radius:14px;padding:8px 14px;margin-bottom:10px;background:var(--panel2)}
+  .tbl td{border:0;padding:6px 0;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:right}
+  .tbl td::before{content:attr(data-l);color:var(--mut);font-size:.8rem;text-align:left;flex:none}
+  .tbl tbody tr:hover td{background:none}
+}
+
+/* ---------- OʻQUVCHI ---------- */
+#v-student{min-height:100vh;padding:20px 16px 60px;max-width:720px;margin:0 auto}
+#v-student .brand{justify-content:center;margin:6px 0 22px}
+.stu .card{animation:fade .4s both}
 .bars{display:flex;gap:5px;margin-bottom:20px}
-.bars span{flex:1;height:8px;border-radius:6px;background:rgba(255,255,255,.12);transition:.4s}
-.bars span.d{background:var(--g1);box-shadow:0 0 12px rgba(34,211,238,.6)}.bars span.c{background:var(--g2);box-shadow:0 0 14px rgba(255,210,63,.7)}
-.ans{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx);margin-top:12px;padding:16px;box-shadow:none;font-weight:600}
-.ans.sel{background:rgba(124,92,255,.28);border-color:var(--c);box-shadow:0 0 0 3px rgba(34,211,238,.25),0 10px 30px rgba(124,92,255,.4)}
-#sQ{font-size:1.45rem}
-.big{font:800 5.5rem/1 "Bricolage Grotesque",sans-serif;background:var(--g2);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 30px rgba(255,95,162,.5))}
+.bars span{flex:1;height:7px;border-radius:6px;background:rgba(255,255,255,.1);transition:.4s}
+.bars span.d{background:var(--g)}.bars span.c{background:#a5b4fc;box-shadow:0 0 12px rgba(165,180,252,.5)}
+.ans{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line2);color:var(--tx);margin-top:12px;padding:15px;border-radius:14px;cursor:pointer;font-weight:500;font-size:1rem;min-height:56px;transition:.15s}
+.ans:hover{background:rgba(255,255,255,.07)}
+.ans.sel{background:rgba(99,102,241,.22);border-color:#818cf8;box-shadow:0 0 0 3px rgba(99,102,241,.22)}
+#sQ{font-size:1.35rem;line-height:1.35}
+.big{font-size:4.8rem;line-height:1;font-weight:800;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
 .center{text-align:center}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#0a0b1f;padding:12px 20px;border-radius:14px;font-weight:800;z-index:30;max-width:90vw;box-shadow:0 14px 40px rgba(0,0,0,.5)}
-.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:25}
+.split{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.split span{padding:8px 16px;border-radius:99px;font-weight:700;font-size:.9rem}
+.split .a{background:rgba(52,211,153,.15);color:#6ee7b7}.split .b{background:rgba(248,113,113,.15);color:#fca5a5}
+
+/* ---------- PASTKI NAVIGATSIYA (telefon) ---------- */
+.bnav{display:none}
+@media(max-width:979px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .top{padding:12px 14px;flex-wrap:wrap;gap:10px 12px}
+  .top .brand{display:flex;font-size:1.15rem}.top .brand i{width:34px;height:34px;border-radius:11px}
+  .who{order:2;margin-left:auto}.who span.n{display:none}
+  .search{order:3;flex:1 1 100%;max-width:none}
+  .page{padding:18px 14px calc(96px + env(safe-area-inset-bottom))}
+  .card{padding:18px}
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(8,12,34,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+  .bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:12px;color:#8f99c8;font-size:.7rem;font-weight:600;text-decoration:none;cursor:pointer;min-height:54px;justify-content:center}
+  .bnav a .ic{width:22px;height:22px}
+  .bnav a.on{color:#fff;background:rgba(99,102,241,.25)}
+  .bnav a.mid .ic{background:var(--g);border-radius:12px;width:38px;height:38px;padding:8px;margin-top:-18px;box-shadow:0 8px 20px rgba(79,70,229,.5);color:#fff}
+  .bnav a.mid.on{background:none}
+}
+@media(min-width:980px){.page{padding-top:30px}}
+
+/* ---------- YUKLASH OYNASI ---------- */
+#loader{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(4,7,22,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:20px}
+.lbox{width:100%;max-width:360px;text-align:center;padding:30px 22px;border-radius:22px;background:rgba(14,21,56,.95);border:1px solid var(--line);box-shadow:var(--sh)}
+.orb{position:relative;width:84px;height:84px;margin:0 auto 20px}
+.orb i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#818cf8;animation:spin 1.1s linear infinite}
+.orb i:nth-child(2){inset:10px;border-top-color:#60a5fa;animation-duration:1.6s;animation-direction:reverse}
+.orb i:nth-child(3){inset:20px;border-top-color:#a78bfa;animation-duration:.9s}
+.orb .ic{position:absolute;inset:0;margin:auto;width:26px;height:26px;color:#c7d2fe;animation:pulse 1.6s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.18);opacity:.7}}
+.lbox b{display:block;font-size:1.05rem;margin-bottom:4px}
+.lbox small{color:var(--mut)}
+.lprog{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:18px}
+.lprog i{display:block;height:100%;width:40%;border-radius:99px;background:var(--g);animation:slide 1.6s ease-in-out infinite}
+@keyframes slide{0%{margin-left:-40%}100%{margin-left:100%}}
+
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#eef1ff;color:#0b1030;padding:12px 20px;border-radius:14px;font-weight:600;z-index:70;max-width:90vw;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+@media(min-width:980px){#toast{bottom:28px}}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:65}
 .confetti i{position:absolute;top:-20px;width:9px;height:15px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+.skel{height:84px;border-radius:var(--r);background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.09),rgba(255,255,255,.04));background-size:200% 100%;animation:sh 1.3s linear infinite;margin-bottom:12px}
+@keyframes sh{to{background-position:-200% 0}}
+details summary{cursor:pointer;padding:8px 0;font-weight:600}
+.faq p{color:var(--mut);margin:0}
+.steps{counter-reset:s;display:grid;gap:12px}
+.steps li{list-style:none;counter-increment:s;display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line2)}
+.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--g);display:grid;place-items:center;font-weight:700;flex:none}
+.steps{padding:0;margin:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="top">
-  <div class="logo"><i></i>Testxona</div>
-  <div class="row" id="userBox" hidden>
-    <span class="mut" id="userEmail"></span>
-    <button class="alt sm" id="btnOut">Chiqish</button>
-  </div>
-</header>
+<div class="msg err" id="cfgWarn" hidden style="margin:16px">Supabase ulanmagan: faylning pastki qismidagi SUPABASE_URL va SUPABASE_ANON_KEY ni oʻzingiznikiga almashtiring.</div>
 
-<main class="wrap">
-
-<!-- Supabase sozlanmagan bo'lsa ogohlantirish -->
-<div class="msg err" id="cfgWarn" hidden>Supabase ulanmagan: faylning pastki qismidagi SUPABASE_URL va SUPABASE_ANON_KEY ni oʻzingiznikiga almashtiring.</div>
-
-<!-- 1) AUTH -->
+<!-- ============ 1) KIRISH ============ -->
 <section id="v-auth" hidden>
-  <div class="hero">
+  <div class="auth">
     <div>
+      <div class="brand"><i><span data-i="cap"></span></i><div>Testxona<small>Bilim — kuch!</small></div></div>
       <h1>Test tuzing, havolani ulashing, natijani koʻring.</h1>
-      <p class="mut">Oʻqituvchilar uchun: savollarni yozing, tayyor havolani oʻquvchilarga yuboring. Ball avtomatik hisoblanadi va sizning profilingizda saqlanadi.</p>
-      <div class="chips"><span>✦ Fayl yoki mavzudan AI test</span><span>🔗 Bir havola</span><span>📊 Avto natija</span></div>
+      <p class="mut">Oʻqituvchilar uchun: savollarni yozing yoki AI ga topshiring, tayyor havolani oʻquvchilarga yuboring. Ball avtomatik hisoblanadi va profilingizda saqlanadi.</p>
+      <div class="chips"><span><b data-i="sparkles"></b>Mavzu va fayldan AI test</span><span><b data-i="link"></b>Bir havola</span><span><b data-i="chart"></b>Avto natija</span></div>
     </div>
-    <form class="card" id="authForm">
+    <form class="card" id="authForm" style="margin:0">
       <h2 id="authTitle">Tizimga kirish</h2>
       <label class="f" for="email">Email</label>
       <input id="email" type="email" autocomplete="email" required>
       <label class="f" for="pass">Parol (kamida 6 belgi)</label>
       <input id="pass" type="password" minlength="6" autocomplete="current-password" required>
       <div id="authMsg" class="msg" hidden></div>
-      <div class="row" style="margin-top:16px">
-        <button type="submit" id="authBtn">Kirish</button>
-        <button type="button" class="link" id="authSwitch">Roʻyxatdan oʻtish</button>
+      <div class="row" style="margin-top:18px">
+        <button type="submit" class="btn" id="authBtn">Kirish</button>
+        <button type="button" class="btn link" id="authSwitch">Roʻyxatdan oʻtish</button>
       </div>
     </form>
   </div>
 </section>
 
-<!-- 2) MUALLIF PROFILI -->
-<section id="v-dash" hidden>
-  <div class="tabs" id="tabs">
-    <button data-t="create" class="on">Test yaratish</button>
-    <button data-t="tests">Mening testlarim</button>
-    <button data-t="results">Natijalar</button>
-  </div>
+<!-- ============ 2) MUALLIF ILOVASI ============ -->
+<div class="app" id="v-app" hidden>
+  <aside class="side">
+    <div class="brand"><i><span data-i="cap"></span></i><div>Testxona<small>Bilim — kuch!</small></div></div>
+    <nav class="nav" id="nav" aria-label="Asosiy menyu">
+      <a data-go="home" data-key="home"><b data-i="home"></b>Bosh sahifa</a>
+      <a data-go="create" data-m="manual" data-key="create"><b data-i="circlePlus"></b>Test yaratish</a>
+      <a data-go="create" data-m="topic" data-key="ai"><b data-i="sparkles"></b>AI bilan test yaratish</a>
+      <a data-go="tests" data-key="tests"><b data-i="list"></b>Mening testlarim</a>
+      <a data-go="results" data-key="results"><b data-i="chart"></b>Natijalar</a>
+      <a data-go="people" data-key="people"><b data-i="users"></b>Ishtirokchilar</a>
+      <hr>
+      <a data-go="settings" data-key="settings"><b data-i="settings"></b>Sozlamalar</a>
+      <a data-go="help" data-key="help"><b data-i="help"></b>Yordam</a>
+    </nav>
+    <div class="sidefoot">
+      <div class="me"><span class="av" data-av></span><div class="t"><b data-name></b><small data-email></small></div></div>
+      <button class="btn ghost sm" id="btnOut" style="width:100%"><b data-i="logout"></b>Chiqish</button>
+    </div>
+  </aside>
 
-  <div id="t-create">
-    <div class="card" id="topicCard">
-      <h2>Mavzu boʻyicha AI test</h2>
-      <p class="mut">Mavzuni yozing, AI tayyor test tuzib, havola beradi. Fayl shart emas.</p>
-      <label class="f" for="tpTopic">Mavzu</label>
-      <textarea id="tpTopic" rows="2" maxlength="600" placeholder="Masalan: Fotosintez, biologiya"></textarea>
-      <div class="row">
-        <div class="grow" style="min-width:140px">
-          <label class="f" for="tpCount">Savollar soni</label>
-          <select id="tpCount"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select>
+  <div class="main">
+    <header class="top">
+      <div class="brand"><i><span data-i="cap"></span></i>Testxona</div>
+      <label class="search"><span data-i="search"></span><input id="gSearch" type="search" placeholder="Test, oʻquvchi yoki guruh qidirish…" autocomplete="off" aria-label="Qidirish"></label>
+      <button class="who" id="whoBtn" data-go="settings" aria-label="Profil"><span class="av" data-av></span><span class="n" data-name></span></button>
+    </header>
+
+    <main class="page">
+
+      <!-- BOSH SAHIFA -->
+      <section id="p-home" hidden>
+        <div class="hero">
+          <div>
+            <h1>Assalomu alaykum, <span data-name></span>! 👋</h1>
+            <p>Testxona bilan bilimlarni sinab koʻring: yangi testlar yarating, havolani ulashing va natijalarni kuzating.</p>
+            <div class="row" style="margin-top:16px">
+              <button class="btn" data-go="create" data-m="topic"><b data-i="rocket"></b>Test yaratish<b data-i="arrow"></b></button>
+              <button class="btn ghost" data-go="help"><b data-i="play"></b>Qanday ishlaydi?</button>
+            </div>
+          </div>
+          <svg viewBox="0 0 360 230" aria-hidden="true">
+            <defs>
+              <linearGradient id="hA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
+              <linearGradient id="hB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+              <linearGradient id="hC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+              <radialGradient id="hG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#818cf8" stop-opacity=".45"/><stop offset="1" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+            </defs>
+            <circle cx="190" cy="120" r="120" fill="url(#hG)"/>
+            <rect x="78" y="176" width="210" height="26" rx="7" fill="url(#hB)"/><rect x="262" y="181" width="20" height="16" rx="3" fill="#fff" opacity=".25"/>
+            <rect x="92" y="150" width="190" height="26" rx="7" fill="url(#hA)"/><rect x="256" y="155" width="20" height="16" rx="3" fill="#fff" opacity=".25"/>
+            <rect x="70" y="124" width="200" height="26" rx="7" fill="url(#hC)"/><rect x="244" y="129" width="20" height="16" rx="3" fill="#fff" opacity=".25"/>
+            <path d="M126 82v28c0 15 124 15 124 0V82l-62 22z" fill="#3730a3"/>
+            <polygon points="188,26 300,62 188,98 76,62" fill="url(#hA)"/>
+            <polygon points="188,26 300,62 188,70 76,62" fill="#fff" opacity=".12"/>
+            <line x1="300" y1="62" x2="300" y2="106" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="300" cy="110" r="6" fill="#fbbf24"/>
+            <g transform="translate(14 56)"><rect width="104" height="70" rx="14" fill="#0f1749" stroke="#818cf8" stroke-opacity=".5"/>
+              <circle cx="28" cy="35" r="15" fill="#10b981"/><path d="M21 35l5 5 9-10" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="52" y="24" width="40" height="6" rx="3" fill="#a5b4fc" opacity=".8"/><rect x="52" y="38" width="30" height="6" rx="3" fill="#a5b4fc" opacity=".45"/></g>
+            <circle cx="40" cy="30" r="3" fill="#a5b4fc"/><circle cx="330" cy="150" r="4" fill="#60a5fa"/><circle cx="334" cy="34" r="2.5" fill="#fff" opacity=".7"/>
+          </svg>
         </div>
-        <div class="grow" style="min-width:140px">
-          <label class="f" for="tpLevel">Sinf / daraja (ixtiyoriy)</label>
-          <input id="tpLevel" maxlength="100" placeholder="Masalan: 7-sinf">
+
+        <div class="stats" id="homeStats"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+
+        <div class="card">
+          <div class="card-h"><h2><b data-i="rocket"></b>Test yaratish usullari</h2></div>
+          <div class="methods">
+            <button class="mcard m-topic" data-go="create" data-m="topic"><span class="mi"><b data-i="brain"></b></span><b>Mavzu boʻyicha</b><span class="d">Mavzuni kiriting, AI yordamida test yaratiladi.</span><span class="go">Boshlash <b data-i="arrow"></b></span></button>
+            <button class="mcard m-file" data-go="create" data-m="file"><span class="mi"><b data-i="upload"></b></span><b>Fayl orqali</b><span class="d">Word, PDF yoki Excel faylini yuklang.</span><span class="go">Yuklash <b data-i="arrow"></b></span></button>
+            <button class="mcard m-manual" data-go="create" data-m="manual"><span class="mi"><b data-i="penLine"></b></span><b>Qoʻlda yaratish</b><span class="d">Savollar va javoblarni oʻzingiz yozing.</span><span class="go">Boshlash <b data-i="arrow"></b></span></button>
+          </div>
         </div>
-      </div>
-      <div class="row" style="margin-top:14px"><button class="sun" id="tpGo" type="button">Test tuzish</button></div>
-      <div id="tpMsg" class="msg" hidden></div>
-      <div id="tpOut" hidden></div>
-    </div>
 
-    <div class="card" id="aiCard">
-      <h2>AI bilan test yaratish</h2>
-      <p class="mut">Savollar yozilgan Excel, Word (.docx), PDF yoki matn faylini yuklang. AI savollarni oʻzi topib, tayyor test va havola beradi.</p>
-      <label class="f" for="aiTitle">Test nomi (ixtiyoriy)</label>
-      <input id="aiTitle" maxlength="200" placeholder="Boʻsh qolsa, AI oʻzi nom qoʻyadi">
-      <label class="f" for="aiFile">Fayl (5 MB gacha)</label>
-      <input id="aiFile" type="file" accept=".xlsx,.xls,.csv,.docx,.pdf,.txt">
-      <div class="row" style="margin-top:14px"><button class="sun" id="aiGo" type="button">AI bilan yaratish</button></div>
-      <div id="aiMsg" class="msg" hidden></div>
-      <div id="aiOut" hidden></div>
-    </div>
+        <div class="two">
+          <div class="card" style="margin:0">
+            <div class="card-h"><h2><b data-i="list"></b>Oxirgi yaratilgan testlar</h2><button class="btn link sm" data-go="tests">Barchasi <b data-i="arrow"></b></button></div>
+            <div id="homeTests"><div class="skel"></div></div>
+          </div>
+          <div class="card" style="margin:0">
+            <div class="card-h"><h2><b data-i="chart"></b>Soʻnggi natijalar</h2><button class="btn link sm" data-go="results">Barchasi <b data-i="arrow"></b></button></div>
+            <div id="homeRes"><div class="skel"></div></div>
+          </div>
+        </div>
+      </section>
 
-    <div class="card">
-      <h2>Yangi test (qoʻlda)</h2>
-      <label class="f" for="tTitle">Test nomi</label>
-      <input id="tTitle" maxlength="200" placeholder="Masalan: Matematika, 5-sinf">
-      <div id="qList"></div>
-      <div class="row" style="margin-top:14px">
-        <button class="alt" id="addQ" type="button">+ Savol qoʻshish</button>
-        <button class="sun" id="saveT" type="button">Testni saqlash</button>
-      </div>
-      <p class="mut">Har savolda toʻgʻri javob variantini yashil doira bilan belgilang.</p>
-      <div id="createMsg" class="msg" hidden></div>
-    </div>
+      <!-- TEST YARATISH -->
+      <section id="p-create" hidden>
+        <div class="page-h"><h1 class="ph">Test yaratish</h1><p>Uchta usuldan birini tanlang.</p></div>
+        <div class="methods" id="methodPick" style="margin-bottom:18px">
+          <button class="mcard m-topic" data-m2="topic"><span class="mi"><b data-i="brain"></b></span><b>Mavzu boʻyicha AI</b><span class="d">Mavzu yozing, AI savollarni tuzadi.</span></button>
+          <button class="mcard m-file" data-m2="file"><span class="mi"><b data-i="upload"></b></span><b>Fayl orqali AI</b><span class="d">Word, PDF, Excel yoki matn fayli.</span></button>
+          <button class="mcard m-manual" data-m2="manual"><span class="mi"><b data-i="penLine"></b></span><b>Qoʻlda yaratish</b><span class="d">Savollarni oʻzingiz kiriting.</span></button>
+        </div>
+
+        <div class="card panel" id="m-topic">
+          <div class="card-h"><h2><b data-i="brain"></b>Mavzu boʻyicha AI test</h2></div>
+          <p class="mut">Mavzuni yozing, AI tayyor test tuzib, havola beradi. Fayl shart emas.</p>
+          <label class="f" for="tpTopic">Mavzu</label>
+          <textarea id="tpTopic" rows="2" maxlength="600" placeholder="Masalan: Fotosintez, biologiya"></textarea>
+          <div class="row" style="align-items:flex-end">
+            <div class="grow" style="min-width:150px"><label class="f" for="tpCount">Savollar soni</label>
+              <select id="tpCount"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
+            <div class="grow" style="min-width:150px"><label class="f" for="tpLevel">Sinf / daraja (ixtiyoriy)</label>
+              <input id="tpLevel" maxlength="100" placeholder="Masalan: 7-sinf"></div>
+          </div>
+          <div class="row" style="margin-top:18px"><button class="btn vio" id="tpGo" type="button"><b data-i="sparkles"></b>Test tuzish</button></div>
+          <div id="tpMsg" class="msg" hidden></div>
+          <div id="tpOut" hidden></div>
+        </div>
+
+        <div class="card panel" id="m-file" hidden>
+          <div class="card-h"><h2><b data-i="upload"></b>Fayl orqali AI test</h2></div>
+          <p class="mut">Savollar yozilgan Excel, Word (.docx), PDF yoki matn faylini yuklang. AI savollarni oʻzi topib, tayyor test va havola beradi.</p>
+          <label class="f" for="aiTitle">Test nomi (ixtiyoriy)</label>
+          <input id="aiTitle" maxlength="200" placeholder="Boʻsh qolsa, AI oʻzi nom qoʻyadi">
+          <label class="f" for="aiFile">Fayl (5 MB gacha)</label>
+          <label class="drop" for="aiFile"><b data-i="fileUp"></b><b id="aiFileName">Fayl tanlash uchun bosing</b><small>Excel, Word, PDF yoki TXT</small></label>
+          <input id="aiFile" class="sr" type="file" accept=".xlsx,.xls,.csv,.docx,.pdf,.txt">
+          <div class="row" style="margin-top:18px"><button class="btn vio" id="aiGo" type="button"><b data-i="sparkles"></b>AI bilan yaratish</button></div>
+          <div id="aiMsg" class="msg" hidden></div>
+          <div id="aiOut" hidden></div>
+        </div>
+
+        <div class="card panel" id="m-manual" hidden>
+          <div class="card-h"><h2><b data-i="penLine"></b>Yangi test (qoʻlda)</h2></div>
+          <label class="f" for="tTitle" style="margin-top:0">Test nomi</label>
+          <input id="tTitle" maxlength="200" placeholder="Masalan: Matematika, 5-sinf">
+          <div id="qList"></div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn ghost" id="addQ" type="button"><b data-i="plus"></b>Savol qoʻshish</button>
+            <button class="btn ok" id="saveT" type="button"><b data-i="check"></b>Testni saqlash</button>
+          </div>
+          <p class="hint">Har savolda toʻgʻri javob variantini yashil doira bilan belgilang. Variantlar soni 2 dan 6 gacha.</p>
+          <div id="createMsg" class="msg" hidden></div>
+        </div>
+      </section>
+
+      <!-- MENING TESTLARIM -->
+      <section id="p-tests" hidden>
+        <div class="page-h"><h1 class="ph">Mening testlarim</h1><p id="tSub"></p></div>
+        <div class="toolbar">
+          <select id="tSort" aria-label="Saralash"><option value="new">Yangilari birinchi</option><option value="old">Eskilari birinchi</option><option value="name">Nomi boʻyicha</option><option value="q">Savollar soni</option></select>
+          <span id="tChip"></span>
+          <button class="btn sm" data-go="create" data-m="topic" style="margin-left:auto"><b data-i="plus"></b>Yangi test</button>
+        </div>
+        <div id="myTests"><div class="skel"></div><div class="skel"></div></div>
+      </section>
+
+      <!-- TESTNI TAHRIRLASH -->
+      <section id="p-edit" hidden>
+        <div class="page-h"><button class="btn ghost sm" data-go="tests" style="margin-bottom:12px"><b data-i="back"></b>Testlarga qaytish</button><h1 class="ph">Testni tahrirlash</h1></div>
+        <div class="card">
+          <div id="eWarn" class="msg" hidden style="margin:0 0 14px"></div>
+          <label class="f" for="eTitle" style="margin-top:0">Test nomi</label>
+          <input id="eTitle" maxlength="200">
+          <div id="eList"></div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn ghost" id="eAdd" type="button"><b data-i="plus"></b>Savol qoʻshish</button>
+            <button class="btn ok" id="eSave" type="button"><b data-i="check"></b>Oʻzgarishlarni saqlash</button>
+            <button class="btn ghost" data-go="tests" type="button">Bekor qilish</button>
+          </div>
+          <div id="eMsg" class="msg" hidden></div>
+        </div>
+      </section>
+
+      <!-- NATIJALAR -->
+      <section id="p-results" hidden>
+        <div class="page-h"><h1 class="ph">Natijalar</h1><p>Oʻquvchilarning topshirgan testlari.</p></div>
+        <div class="toolbar">
+          <select id="rFilter" aria-label="Test boʻyicha"></select>
+          <select id="rSort" aria-label="Saralash"><option value="new">Yangilari birinchi</option><option value="old">Eskilari birinchi</option><option value="hi">Foiz: yuqoridan</option><option value="lo">Foiz: pastdan</option><option value="name">Ism boʻyicha</option></select>
+          <span id="rChip"></span>
+          <button class="btn ghost sm" id="rReload"><b data-i="trend"></b>Yangilash</button>
+          <button class="btn sm" id="rExport"><b data-i="download"></b>Excel</button>
+        </div>
+        <div id="resBody"><div class="skel"></div><div class="skel"></div></div>
+      </section>
+
+      <!-- ISHTIROKCHILAR -->
+      <section id="p-people" hidden>
+        <div class="page-h"><h1 class="ph">Ishtirokchilar</h1><p>Testlaringizni topshirgan oʻquvchilar.</p></div>
+        <span id="pChip"></span>
+        <div id="peopleBody"><div class="skel"></div></div>
+      </section>
+
+      <!-- SOZLAMALAR -->
+      <section id="p-settings" hidden>
+        <div class="page-h"><h1 class="ph">Sozlamalar</h1><p>Profil va xavfsizlik.</p></div>
+        <div class="two" style="align-items:start">
+          <div class="card" style="margin:0">
+            <div class="card-h"><h2><b data-i="user"></b>Profil</h2></div>
+            <label class="f" for="setName" style="margin-top:0">Ismingiz</label>
+            <input id="setName" maxlength="60" placeholder="Masalan: Muhammadsaid" autocomplete="name">
+            <label class="f" for="setEmail">Email</label>
+            <input id="setEmail" readonly>
+            <div class="row" style="margin-top:16px"><button class="btn" id="setSave"><b data-i="check"></b>Saqlash</button></div>
+            <div id="setMsg" class="msg" hidden></div>
+          </div>
+          <div class="card" style="margin:0">
+            <div class="card-h"><h2><b data-i="key"></b>Parolni almashtirish</h2></div>
+            <label class="f" for="setPass" style="margin-top:0">Yangi parol (kamida 6 belgi)</label>
+            <input id="setPass" type="password" minlength="6" autocomplete="new-password">
+            <label class="f" for="setPass2">Parolni takrorlang</label>
+            <input id="setPass2" type="password" minlength="6" autocomplete="new-password">
+            <div class="row" style="margin-top:16px"><button class="btn" id="setPassBtn"><b data-i="key"></b>Parolni yangilash</button></div>
+            <div id="setPassMsg" class="msg" hidden></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <div class="row"><div class="grow"><h3 style="margin:0">Hisobdan chiqish</h3><p class="mut" style="margin:0">Bu qurilmada sessiya yopiladi.</p></div>
+          <button class="btn ghost danger" id="btnOut2"><b data-i="logout"></b>Chiqish</button></div>
+        </div>
+        <div class="row" style="margin-top:6px"><button class="btn link" data-go="help"><b data-i="help"></b>Yordam</button><button class="btn link" data-go="people"><b data-i="users"></b>Ishtirokchilar</button></div>
+      </section>
+
+      <!-- YORDAM -->
+      <section id="p-help" hidden>
+        <div class="page-h"><h1 class="ph">Yordam</h1><p>Testxona qanday ishlaydi.</p></div>
+        <div class="card">
+          <h2>Bir necha qadamda</h2>
+          <ol class="steps">
+            <li><div><b>Test yarating</b><br><span class="mut">Mavzu yozing, fayl yuklang yoki savollarni oʻzingiz kiriting.</span></div></li>
+            <li><div><b>Havolani ulashing</b><br><span class="mut">“Mening testlarim” boʻlimidan havolani nusxalab, oʻquvchilarga yuboring.</span></div></li>
+            <li><div><b>Natijani koʻring</b><br><span class="mut">Oʻquvchi familiya-ism va guruhini yozib testni yechadi. Ball avtomatik hisoblanadi.</span></div></li>
+            <li><div><b>Excel'ga yuklang</b><br><span class="mut">“Natijalar” boʻlimida Excel tugmasi natijalarni jadval qilib beradi.</span></div></li>
+          </ol>
+        </div>
+        <div class="card faq">
+          <h2>Koʻp soʻraladigan savollar</h2>
+          <details><summary>AI tuzgan savollar toʻgʻrimi?</summary><p>AI xato qilishi mumkin. Test yaratilgach, “Savollarni tekshirish” roʻyxatidan toʻgʻri javoblarni koʻrib chiqing yoki “Tahrirlash” bilan tuzating.</p></details>
+          <details><summary>Faylda toʻgʻri javob boʻlmasa nima boʻladi?</summary><p>AI savolni oʻzi yechadi va bunday savollarni “AI aniqladi” belgisi bilan koʻrsatadi.</p></details>
+          <details><summary>Savollarni oʻzgartirsam, eski natijalar nima boʻladi?</summary><p>Eski natijalar oʻzgarmaydi, ular topshirilgan paytdagi ball bilan qoladi.</p></details>
+        </div>
+      </section>
+
+    </main>
   </div>
 
-  <div id="t-tests" hidden><div id="myTests"></div></div>
+  <nav class="bnav" id="bnav" aria-label="Pastki menyu">
+    <a data-go="home" data-key="home"><b data-i="home"></b>Bosh</a>
+    <a data-go="create" data-m="topic" data-key="create"><b data-i="plus"></b>Yaratish</a>
+    <a data-go="tests" data-key="tests" class="mid"><b data-i="list"></b>Testlar</a>
+    <a data-go="results" data-key="results"><b data-i="chart"></b>Natijalar</a>
+    <a data-go="settings" data-key="settings"><b data-i="settings"></b>Sozlama</a>
+  </nav>
+</div>
 
-  <div id="t-results" hidden>
-    <div class="card">
-      <div class="row">
-        <h2 class="grow" style="margin:0">Kelgan natijalar</h2>
-        <select id="rFilter" style="width:auto;max-width:100%"></select>
-        <button class="alt sm" id="rReload">Yangilash</button>
-        <button class="alt sm" id="rExport">Excel</button>
-      </div>
-      <div class="tw" style="margin-top:12px"><div id="resBox"></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- 3) OʻQUVCHI -->
-<section id="v-student" hidden>
+<!-- ============ 3) OʻQUVCHI ============ -->
+<section id="v-student" class="stu" hidden>
+  <div class="brand"><i><span data-i="cap"></span></i>Testxona</div>
   <div id="sLoad" class="card">Test yuklanmoqda…</div>
   <div id="sIntro" class="card" hidden>
-    <h1 id="sTitle" style="font-size:2rem"></h1>
+    <h1 id="sTitle" style="font-size:1.7rem"></h1>
     <p class="mut" id="sCount"></p>
-    <h2>Roʻyxatdan oʻtish</h2>
+    <h2 style="margin-top:18px">Roʻyxatdan oʻtish</h2>
     <label class="f" for="sName">Familiya va ism</label>
     <input id="sName" maxlength="120" autocomplete="name" placeholder="Masalan: Aliyev Vali">
     <label class="f" for="sGroup">Guruh</label>
     <input id="sGroup" maxlength="60" placeholder="Masalan: 21-guruh">
     <div id="sIntroMsg" class="msg err" hidden></div>
-    <div style="margin-top:16px"><button id="sStart">Roʻyxatdan oʻtish va boshlash</button></div>
+    <div style="margin-top:18px"><button class="btn" id="sStart" style="width:100%"><b data-i="play"></b>Roʻyxatdan oʻtish va boshlash</button></div>
   </div>
   <div id="sQuiz" class="card" hidden>
     <div class="bars" id="sBars"></div>
     <p class="mut" id="sNum"></p>
     <h2 id="sQ"></h2>
     <div id="sOpts"></div>
-    <div style="margin-top:18px"><button id="sNext" disabled>Keyingisi</button></div>
+    <div style="margin-top:20px"><button class="btn" id="sNext" disabled style="width:100%">Keyingisi</button></div>
   </div>
   <div id="sDone" class="card center" hidden>
     <p class="mut" id="sWho"></p>
     <div class="big" id="sScore"></div>
     <h2 id="sPct" style="margin-top:10px"></h2>
+    <div class="split" id="sSplit"></div>
     <p id="sSave" class="mut"></p>
-    <button id="sRetry" class="sun" hidden>Natijani qayta yuborish</button>
+    <button id="sRetry" class="btn" hidden>Natijani qayta yuborish</button>
   </div>
 </section>
 
-</main>
+<div id="loader" hidden role="status" aria-live="polite">
+  <div class="lbox">
+    <div class="orb"><i></i><i></i><i></i><span data-i="sparkles"></span></div>
+    <b id="loaderTxt">AI ishlayapti…</b>
+    <small>Bu 10–60 soniya olishi mumkin. Sahifani yopmang.</small>
+    <div class="lprog"><i></i></div>
+  </div>
+</div>
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -252,21 +634,47 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const LET = ["A", "B", "C", "D", "E", "F"];   // qoʻlda yaratishda A-C, AI testlarida 6 tagacha
-const LET3 = LET.slice(0, 3);
+const LET = ["A", "B", "C", "D", "E", "F"];
 const configured = !SUPABASE_URL.includes("YOUR-") && !SUPABASE_ANON_KEY.includes("YOUR-");
 const sb = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-function show(id){ ["v-auth","v-dash","v-student"].forEach(v => $("#"+v).hidden = v !== id); }
+/* ---------- IKONKALAR (Lucide) ---------- */
+const ICONS = {"arrow": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "back": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "book": "<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>", "brain": "<path d=\"M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z\"/><path d=\"M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z\"/><path d=\"M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4\"/><path d=\"M17.599 6.5a3 3 0 0 0 .399-1.375\"/><path d=\"M6.003 5.125A3 3 0 0 0 6.401 6.5\"/><path d=\"M19.938 10.5a4 4 0 0 1 .585.396\"/><path d=\"M3.477 10.896a4 4 0 0 1 .585-.396\"/><path d=\"M6 18a4 4 0 0 1-1.967-.516\"/><path d=\"M19.967 17.484A4 4 0 0 1 18 18\"/>", "calendar": "<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/>", "cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>", "chart": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "circlePlus": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "fileText": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>", "fileUp": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M12 12v6\"/><path d=\"m15 15-3-3-3 3\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>", "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "key": "<path d=\"m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4\"/><path d=\"m21 2-9.6 9.6\"/><circle cx=\"7.5\" cy=\"15.5\" r=\"5.5\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "list": "<path d=\"M3 12h.01\"/><path d=\"M3 18h.01\"/><path d=\"M3 6h.01\"/><path d=\"M8 12h13\"/><path d=\"M8 18h13\"/><path d=\"M8 6h13\"/>", "logout": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>", "penLine": "<path d=\"M12 20h9\"/><path d=\"M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "play": "<polygon points=\"6 3 20 12 6 21 6 3\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "rocket": "<path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z\"/><path d=\"m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0\"/><path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "share": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/><path d=\"M4 17v2\"/><path d=\"M5 18H3\"/>", "trash": "<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>", "trend": "<polyline points=\"22 7 13.5 15.5 8.5 10.5 2 17\"/><polyline points=\"16 7 22 7 22 13\"/>", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+function paintIcons(root = document){ $$("[data-i]", root).forEach(e => { e.outerHTML = ic(e.dataset.i); }); }
+paintIcons();
+
+/* ---------- UMUMIY YORDAMCHILAR ---------- */
+function show(id){ ["v-auth","v-app","v-student"].forEach(v => $("#"+v).hidden = v !== id); }
 function note(el, text, err){ el.textContent = text; el.className = "msg" + (err ? " err" : ""); el.hidden = !text; }
-let tt; function toast(t){ const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 2200); }
+let tt; function toast(t){ const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 2400); }
 function fmt(d){ return new Date(d).toLocaleString("uz-UZ", {day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function fmtD(d){ return new Date(d).toLocaleDateString("uz-UZ", {day:"2-digit",month:"2-digit",year:"numeric"}); }
+const pct = r => r.total ? Math.round(r.score / r.total * 100) : 0;
+const cls = p => p >= 70 ? "g" : p < 40 ? "r" : "y";
+const GR = ["linear-gradient(135deg,#3b82f6,#2563eb)","linear-gradient(135deg,#10b981,#059669)","linear-gradient(135deg,#6366f1,#4f46e5)","linear-gradient(135deg,#8b5cf6,#7c3aed)","linear-gradient(135deg,#0ea5e9,#0284c7)"];
+const gr = s => GR[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % GR.length];
 function trErr(m){
   if (/invalid login/i.test(m)) return "Email yoki parol notoʻgʻri.";
   if (/already registered/i.test(m)) return "Bu email allaqachon roʻyxatdan oʻtgan. Kirish tugmasini bosing.";
   if (/email not confirmed/i.test(m)) return "Emailingiz tasdiqlanmagan. Pochtangizdagi xatni oching.";
   if (/at least 6/i.test(m)) return "Parol kamida 6 belgidan iborat boʻlsin.";
+  if (/same password|different from the old/i.test(m)) return "Yangi parol eskisidan farq qilsin.";
   return m;
+}
+const linkOf = id => location.origin + location.pathname + "?test=" + id;
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); }
+  catch { const i = document.createElement("input"); i.value = t; document.body.appendChild(i); i.select(); document.execCommand("copy"); i.remove(); }
+}
+let ldT;
+function loader(on, kind){
+  const L = $("#loader"); clearInterval(ldT); L.hidden = !on; if (!on) return;
+  const steps = kind === "file"
+    ? ["Fayl oʻqilmoqda…","Savollar aniqlanmoqda…","Toʻgʻri javoblar tekshirilmoqda…","Test tayyorlanmoqda…"]
+    : ["Mavzu tahlil qilinmoqda…","Savollar tuzilmoqda…","Variantlar tanlanmoqda…","Test tayyorlanmoqda…"];
+  let i = 0; $("#loaderTxt").textContent = steps[0];
+  ldT = setInterval(() => { i = Math.min(i + 1, steps.length - 1); $("#loaderTxt").textContent = steps[i]; }, 6000);
 }
 
 const testId = new URLSearchParams(location.search).get("test");
@@ -277,7 +685,6 @@ if (testId) { show("v-student"); loadTest(); }
 else if (!sb) { show("v-auth"); }
 else {
   let cur;  // undefined = hali tekshirilmagan (birinchi hodisa doim ishlaydi)
-  // Supabase Auth: sessiyani kuzatish (sahifa ochilganda ham ishlaydi)
   sb.auth.onAuthStateChange((_e, session) => {
     const u = session?.user || null;
     if (cur !== undefined && (u?.id || null) === (cur?.id || null)) return;
@@ -307,56 +714,236 @@ $("#authForm").onsubmit = async e => {
   if (error) return note($("#authMsg"), trErr(error.message), true);
   if (mode === "up" && !data.session) note($("#authMsg"), "Emailingizga tasdiqlash xati yuborildi. Havolani bosib, keyin kiring.");
 };
-$("#btnOut").onclick = () => sb.auth.signOut();
+$("#btnOut").onclick = $("#btnOut2").onclick = () => sb.auth.signOut();
 
+/* ---------- HOLAT ---------- */
 let user = null;
+const S = { page: "home", method: "topic", q: "", lim: 40, edit: null };
+const DB = { tests: [], results: [], loaded: false };
+const dispName = () => (user?.user_metadata?.full_name || (user?.email || "").split("@")[0] || "Foydalanuvchi");
+function userBits(){
+  const n = dispName(), cap = n.charAt(0).toUpperCase() + n.slice(1);
+  $$("[data-name]").forEach(e => e.textContent = cap);
+  $$("[data-av]").forEach(e => e.textContent = cap.charAt(0));
+  $$("[data-email]").forEach(e => e.textContent = user?.email || "");
+}
 function enter(u){
-  user = u; $("#userEmail").textContent = u.email; $("#userBox").hidden = false;
-  show("v-dash"); if (!$$(".qb").length) addQ(); tab("create");
+  user = u; DB.loaded = false; S.q = ""; $("#gSearch").value = "";
+  userBits(); show("v-app");
+  if (!$$("#qList .qb").length) addQ();
+  go("home");
 }
-function leave(){ user = null; $("#userBox").hidden = true; show("v-auth"); }
+function leave(){ user = null; DB.tests = []; DB.results = []; DB.loaded = false; show("v-auth"); }
 
-/* ---------- TABLAR ---------- */
-function tab(t){
-  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-  ["create","tests","results"].forEach(x => $("#t-"+x).hidden = x !== t);
-  if (t === "tests") loadTests();
-  if (t === "results") loadResults();
+/* ---------- MA'LUMOT YUKLASH ---------- */
+async function loadAll(){
+  // Supabase: oʻz testlarim + RLS bilan faqat oʻz testlarimning natijalari
+  const [t, r] = await Promise.all([
+    sb.from("tests").select("id,title,questions,created_at").eq("creator_id", user.id).order("created_at", { ascending: false }),
+    sb.from("results").select("id,student_name,student_group,score,total,created_at,test_id,tests(title)").order("created_at", { ascending: false })
+  ]);
+  if (t.error) throw t.error;
+  if (r.error) throw r.error;
+  DB.tests = t.data || []; DB.results = r.data || []; DB.loaded = true;
 }
-$("#tabs").onclick = e => { const b = e.target.closest("button"); if (b) tab(b.dataset.t); };
+function stats(){
+  const t = DB.tests, r = DB.results;
+  const q = t.reduce((s, x) => s + (x.questions?.length || 0), 0);
+  const people = new Set(r.map(x => pkey(x))).size;
+  const avg = r.length ? Math.round(r.reduce((s, x) => s + pct(x), 0) / r.length) : null;
+  return { tests: t.length, q, people, avg };
+}
+const pkey = x => String(x.student_name || "").trim().toLowerCase() + "|" + String(x.student_group || "").trim().toLowerCase();
+const titleOf = id => DB.tests.find(t => t.id === id)?.title || "Test";
 
-/* ---------- TEST YARATISH ---------- */
-let qn = 0;
-function addQ(){
-  const id = ++qn, d = document.createElement("div"); d.className = "qb";
-  d.innerHTML = `<div class="qb-h"><b class="qno"></b><button type="button" class="alt sm danger rm">Oʻchirish</button></div>
-    <textarea class="qt" rows="2" placeholder="Savol matni"></textarea>
-    ${LET3.map((L,i) => `<label class="opt"><input type="radio" name="c${id}" value="${i}" ${i===0?"checked":""} title="Toʻgʻri javob"><span class="L">${L}</span><input class="ot" placeholder="${L} variant"></label>`).join("")}`;
-  $("#qList").appendChild(d); renum();
+/* ---------- NAVIGATSIYA ---------- */
+const PAGES = ["home","create","tests","edit","results","people","settings","help"];
+function go(p, o = {}){
+  if (o.m) setMethod(o.m);
+  S.page = p;
+  PAGES.forEach(x => $("#p-" + x).hidden = x !== p);
+  const k = p === "create" ? (S.method === "manual" ? "create" : "ai") : p === "edit" ? "tests" : p;
+  $$("#nav a").forEach(a => a.classList.toggle("on", a.dataset.key === k));
+  $$("#bnav a").forEach(a => a.classList.toggle("on", a.dataset.key === (k === "ai" ? "create" : k)));
+  window.scrollTo({ top: 0 });
+  if (["home","tests","results","people"].includes(p)) visit(p);
+  if (p === "settings") fillSettings();
 }
-function renum(){ $$(".qb").forEach((b,i) => $(".qno", b).textContent = "Savol " + (i+1)); }
-$("#addQ").onclick = addQ;
-$("#qList").onclick = e => {
-  if (!e.target.classList.contains("rm")) return;
-  if ($$(".qb").length === 1) return toast("Kamida bitta savol boʻlsin");
-  e.target.closest(".qb").remove(); renum();
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]");
+  if (g && user) { e.preventDefault(); go(g.dataset.go, { m: g.dataset.m }); }
+});
+function setMethod(m){
+  S.method = m;
+  ["topic","file","manual"].forEach(x => $("#m-" + x).hidden = x !== m);
+  $$("#methodPick .mcard").forEach(b => b.classList.toggle("on", b.dataset.m2 === m));
+}
+$("#methodPick").onclick = e => { const b = e.target.closest("[data-m2]"); if (b) { setMethod(b.dataset.m2); go("create"); } };
+setMethod("topic");
+
+async function visit(p){
+  if (DB.loaded) renderPage(p); else loadingState(p);
+  try { await loadAll(); } catch (err) { return failState(p, err); }
+  if (S.page === p) renderPage(p);
+}
+const skel = n => Array.from({ length: n }, () => `<div class="skel"></div>`).join("");
+function loadingState(p){
+  if (p === "tests") $("#myTests").innerHTML = skel(2);
+  if (p === "results") $("#resBody").innerHTML = skel(2);
+  if (p === "people") $("#peopleBody").innerHTML = skel(2);
+}
+function failState(p, err){
+  const h = `<div class="msg err">Maʼlumot yuklanmadi: ${esc(err.message || err)}</div>`;
+  if (p === "home") { $("#homeStats").innerHTML = h; $("#homeTests").innerHTML = ""; $("#homeRes").innerHTML = ""; }
+  if (p === "tests") $("#myTests").innerHTML = h;
+  if (p === "results") $("#resBody").innerHTML = h;
+  if (p === "people") $("#peopleBody").innerHTML = h;
+}
+function renderPage(p){
+  if (p === "home") renderHome();
+  if (p === "tests") renderTests();
+  if (p === "results") renderResults();
+  if (p === "people") renderPeople();
+}
+
+/* ---------- QIDIRUV ---------- */
+let qt;
+$("#gSearch").addEventListener("input", e => {
+  clearTimeout(qt);
+  qt = setTimeout(() => {
+    S.q = e.target.value.trim(); S.lim = 40;
+    if (!["tests","results","people"].includes(S.page)) go("tests");
+    else renderPage(S.page);
+  }, 200);
+});
+const qmatch = (...f) => !S.q || f.some(x => String(x || "").toLowerCase().includes(S.q.toLowerCase()));
+function chip(el){
+  el.innerHTML = S.q ? `<span class="qchip">Qidiruv: ${esc(S.q)}<button type="button" data-clearq aria-label="Qidiruvni tozalash">${ic("x")}</button></span>` : "";
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-clearq]")) { S.q = ""; $("#gSearch").value = ""; renderPage(S.page); }
+});
+
+/* ---------- BOSH SAHIFA ---------- */
+function emptyBox(icon, text, btn){ return `<div class="empty">${ic(icon)}<p>${text}</p>${btn || ""}</div>`; }
+function renderHome(){
+  const st = stats();
+  $("#homeStats").innerHTML = [
+    ["fileText","Testlar",st.tests,"tests","c1"],
+    ["help","Savollar",st.q,"tests","c2"],
+    ["users","Ishtirokchilar",st.people,"people","c3"],
+    ["trend","Oʻrtacha natija",st.avg === null ? "—" : st.avg + "%","results","c4"]
+  ].map(([i, l, v, p, c]) => `<button class="stat ${c}" data-go="${p}"><span class="sic">${ic(i)}</span><span class="sv"><b>${v}</b><small>${l}</small></span><span class="sar">${ic("arrow")}</span></button>`).join("");
+  $("#homeTests").innerHTML = DB.tests.length
+    ? DB.tests.slice(0, 4).map(t => `<div class="trow"><span class="tic" style="background:${gr(t.id)}">${ic("book")}</span>
+        <div class="tt"><b>${esc(t.title)}</b><small>${fmtD(t.created_at)} · ${t.questions.length} savol</small></div>
+        <div class="acts"><a class="btn ghost icon sm" href="${esc(linkOf(t.id))}" target="_blank" rel="noopener" aria-label="Ochish" title="Ochish">${ic("eye")}</a>
+        <button class="btn ghost icon sm" data-act="edit" data-id="${t.id}" aria-label="Tahrirlash" title="Tahrirlash">${ic("pencil")}</button>
+        <button class="btn ghost icon sm danger" data-act="del" data-id="${t.id}" aria-label="Oʻchirish" title="Oʻchirish">${ic("trash")}</button></div></div>`).join("")
+    : emptyBox("fileText", "Hali test yoʻq.", `<button class="btn sm" data-go="create" data-m="topic">${ic("plus")}Birinchi testni yarating</button>`);
+  $("#homeRes").innerHTML = DB.results.length
+    ? DB.results.slice(0, 5).map(r => { const p = pct(r); return `<div class="rrow"><span class="av" style="background:${gr(r.student_name)}">${esc(String(r.student_name).charAt(0).toUpperCase())}</span>
+        <div class="tt"><b>${esc(r.student_name)}</b><small>${esc(r.tests?.title || "")}</small></div>
+        <div class="bar"><i class="${cls(p)}" style="width:${p}%"></i></div><span class="rp">${p}%</span></div>`; }).join("")
+    : emptyBox("chart", "Hozircha natija yoʻq. Test havolasini oʻquvchilarga yuboring.");
+}
+$("#p-home").addEventListener("click", rowActions);
+$("#myTests").addEventListener("click", rowActions);
+
+async function rowActions(e){
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const id = b.dataset.id, t = DB.tests.find(x => x.id === id), a = b.dataset.act;
+  if (a === "copy") { await copyText(linkOf(id)); toast("Havola nusxalandi"); }
+  if (a === "share") {
+    const url = linkOf(id);
+    if (navigator.share) { try { await navigator.share({ title: t?.title || "Test", text: "Testni yeching:", url }); } catch (_) {} }
+    else { await copyText(url); toast("Havola nusxalandi"); }
+  }
+  if (a === "res") { S.q = ""; $("#gSearch").value = ""; go("results"); setTimeout(() => { $("#rFilter").value = id; renderResults(); }, 350); }
+  if (a === "edit" && t) openEdit(t);
+  if (a === "del" && confirm("Test va uning barcha natijalari oʻchiriladi. Davom etasizmi?")) {
+    const { error } = await sb.from("tests").delete().eq("id", id);
+    if (error) return toast(error.message);
+    toast("Oʻchirildi"); DB.loaded = false; visit(S.page);
+  }
+}
+
+/* ---------- SAVOL TUZUVCHI (qoʻlda yaratish va tahrirlash) ---------- */
+let bid = 0;
+function addOpt(d, val, checked){
+  const row = document.createElement("div"); row.className = "opt";
+  row.innerHTML = `<input type="radio" name="c${d.dataset.id}" title="Toʻgʻri javob" aria-label="Toʻgʻri javob"><span class="L"></span><input class="ot" maxlength="300"><button type="button" class="btn ghost icon sm ro" aria-label="Variantni oʻchirish">${ic("x")}</button>`;
+  $(".ot", row).value = val || ""; $("input[type=radio]", row).checked = !!checked;
+  $(".ops", d).appendChild(row);
+}
+function reidx(d){
+  const rows = $$(".opt", d);
+  rows.forEach((r, i) => { $("input[type=radio]", r).value = i; $(".L", r).textContent = LET[i]; $(".ot", r).placeholder = LET[i] + " variant"; $(".ro", r).hidden = rows.length <= 2; });
+  if (!$("input[type=radio]:checked", d)) $("input[type=radio]", rows[0]).checked = true;
+  $(".addo", d).hidden = rows.length >= 6;
+}
+function qBlock(q){
+  const d = document.createElement("div"); d.className = "qb"; d.dataset.id = ++bid;
+  d.innerHTML = `<div class="qb-h"><b class="qno"></b><button type="button" class="btn ghost sm danger rm">${ic("trash")}Oʻchirish</button></div>
+    <textarea class="qt" rows="2" placeholder="Savol matni"></textarea><div class="ops"></div>
+    <button type="button" class="btn ghost sm addo">${ic("plus")}Variant qoʻshish</button>`;
+  $(".qt", d).value = q?.q || "";
+  const opts = q?.options?.length ? q.options : ["", "", "", ""];
+  opts.forEach((o, i) => addOpt(d, o, i === (Number.isInteger(q?.correct) ? q.correct : 0)));
+  reidx(d); return d;
+}
+const renum = list => $$(".qb", list).forEach((b, i) => $(".qno", b).textContent = "Savol " + (i + 1));
+function readQs(list){
+  const out = [];
+  for (const [i, b] of $$(".qb", list).entries()) {
+    const q = $(".qt", b).value.trim(), options = $$(".ot", b).map(x => x.value.trim());
+    if (!q || options.some(o => !o)) return { error: `Savol ${i + 1}: savol matni va barcha variantlarni toʻldiring (ortiqcha variantni ✕ bilan oʻchiring).` };
+    out.push({ q, options, correct: +$("input[type=radio]:checked", b).value });
+  }
+  return { questions: out };
+}
+const builderClick = list => e => {
+  const b = e.target.closest("button"), d = b?.closest(".qb"); if (!b || !d) return;
+  if (b.classList.contains("rm")) { if ($$(".qb", list).length === 1) return toast("Kamida bitta savol boʻlsin"); d.remove(); renum(list); }
+  else if (b.classList.contains("addo")) { addOpt(d, "", false); reidx(d); }
+  else if (b.classList.contains("ro")) { b.closest(".opt").remove(); reidx(d); }
 };
+function addQ(){ const l = $("#qList"); l.appendChild(qBlock()); renum(l); }
+$("#addQ").onclick = addQ;
+$("#qList").onclick = builderClick($("#qList"));
 $("#saveT").onclick = async () => {
   const title = $("#tTitle").value.trim(), msg = $("#createMsg");
   if (!title) return note(msg, "Test nomini kiriting.", true);
-  const questions = [];
-  for (const [i, b] of $$(".qb").entries()) {
-    const q = $(".qt", b).value.trim(), options = $$(".ot", b).map(x => x.value.trim());
-    if (!q || options.some(o => !o)) return note(msg, `Savol ${i+1}: savol matni va A, B, C variantlarini toʻldiring.`, true);
-    questions.push({ q, options, correct: +$("input[type=radio]:checked", b).value });
-  }
+  const r = readQs($("#qList")); if (r.error) return note(msg, r.error, true);
   $("#saveT").disabled = true;
   // Supabase: tests jadvaliga yozish
-  const { error } = await sb.from("tests").insert({ creator_id: user.id, title, questions });
+  const { error } = await sb.from("tests").insert({ creator_id: user.id, title, questions: r.questions });
   $("#saveT").disabled = false;
   if (error) return note(msg, "Saqlanmadi: " + error.message, true);
   note(msg, ""); $("#tTitle").value = ""; $("#qList").innerHTML = ""; addQ();
-  toast("Test saqlandi"); tab("tests");
+  toast("Test saqlandi"); DB.loaded = false; go("tests");
+};
+
+/* ---------- TESTNI TAHRIRLASH ---------- */
+function openEdit(t){
+  S.edit = t.id; $("#eTitle").value = t.title; $("#eList").innerHTML = "";
+  t.questions.forEach(q => $("#eList").appendChild(qBlock(q))); renum($("#eList"));
+  const n = DB.results.filter(r => r.test_id === t.id).length;
+  $("#eWarn").textContent = n ? `Bu testda ${n} ta natija bor. Eski natijalar oʻzgarmaydi, ular topshirilgan paytdagi ball bilan qoladi.` : "";
+  $("#eWarn").hidden = !n; note($("#eMsg"), "");
+  go("edit");
+}
+$("#eList").onclick = builderClick($("#eList"));
+$("#eAdd").onclick = () => { const l = $("#eList"); l.appendChild(qBlock()); renum(l); };
+$("#eSave").onclick = async () => {
+  const title = $("#eTitle").value.trim(), msg = $("#eMsg");
+  if (!title) return note(msg, "Test nomini kiriting.", true);
+  const r = readQs($("#eList")); if (r.error) return note(msg, r.error, true);
+  $("#eSave").disabled = true;
+  const { error } = await sb.from("tests").update({ title, questions: r.questions }).eq("id", S.edit);
+  $("#eSave").disabled = false;
+  if (error) return note(msg, "Saqlanmadi: " + error.message, true);
+  toast("Test yangilandi"); DB.loaded = false; go("tests");
 };
 
 /* ---------- AI BILAN TEST YARATISH ---------- */
@@ -390,117 +977,181 @@ async function saveAiTest(title, qs){
 }
 function showAiResult(out, id, title, qs, g, warn){
   const link = linkOf(id);
-  out.innerHTML = `<div class="msg" style="background:#b8f5dc">Tayyor! ${qs.length} ta savol topildi: <b>${esc(title)}</b></div>
-      ${warn ? `<div class="msg err">${esc(warn)}</div>` : ""}
-      <div class="link-box"><input readonly value="${esc(link)}" aria-label="Test havolasi"><button class="sm" data-l="${esc(link)}">Nusxalash</button></div>
-      <details style="margin-top:12px"><summary><b>Savollarni tekshirish</b></summary>${qs.map((q, i) => `<div class="qb"><b>${i+1}. ${esc(q.q)}</b>${g.includes(i) ? ` <span class="pill r">AI aniqladi</span>` : ""}${q.options.map((o, j) => `<div style="margin-top:6px;${j === q.correct ? "color:var(--ok);font-weight:800" : ""}">${LET[j]}) ${esc(o)}${j === q.correct ? " ✓" : ""}</div>`).join("")}</div>`).join("")}</details>`;
-  out.hidden = false;
+  out.innerHTML = `<div class="msg good">${ic("check")} Tayyor! ${qs.length} ta savol topildi: <b>${esc(title)}</b></div>
+    ${warn ? `<div class="msg err">${esc(warn)}</div>` : ""}
+    <div class="link-box"><input readonly value="${esc(link)}" aria-label="Test havolasi"><button class="btn sm" data-l="${esc(link)}">${ic("copy")}Nusxalash</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-go="tests">${ic("list")}Mening testlarim</button></div>
+    <details style="margin-top:12px"><summary>Savollarni tekshirish</summary>${qs.map((q, i) => `<div class="qb"><b>${i + 1}. ${esc(q.q)}</b>${g.includes(i) ? ` <span class="pill r">AI aniqladi</span>` : ""}${q.options.map((o, j) => `<div style="margin-top:6px;${j === q.correct ? "color:var(--ok);font-weight:700" : ""}">${LET[j]}) ${esc(o)}${j === q.correct ? " ✓" : ""}</div>`).join("")}</div>`).join("")}</details>`;
+  out.hidden = false; DB.loaded = false;
 }
+$("#aiFile").onchange = () => { const f = $("#aiFile").files[0]; $("#aiFileName").textContent = f ? f.name : "Fayl tanlash uchun bosing"; };
 $("#aiGo").onclick = async () => {
   const f = $("#aiFile").files[0], msg = $("#aiMsg"), out = $("#aiOut"), btn = $("#aiGo");
-  out.hidden = true;
+  out.hidden = true; note(msg, "");
   if (!f) return note(msg, "Avval fayl tanlang.", true);
   if (f.size > 5 * 1024 * 1024) return note(msg, "Fayl 5 MB dan katta. Uni qismlarga boʻling.", true);
-  btn.disabled = true; note(msg, "AI savollarni oʻqiyapti… 1–2 daqiqa ketishi mumkin, sahifani yopmang.");
+  btn.disabled = true; loader(true, "file");
   try {
     const data = await callAi(await fileToPayload(f));
     const qs = data.questions || [];
     if (!qs.length) throw new Error("Faylda test savollari topilmadi.");
     const title = $("#aiTitle").value.trim() || data.title || f.name.replace(/\.[^.]+$/, "");
     const id = await saveAiTest(title, qs), g = data.guessed || [];
-    note(msg, "");
     showAiResult(out, id, title, qs, g, g.length ? `Faylda toʻgʻri javobi koʻrsatilmagan ${g.length} ta savolni AI oʻzi yechdi. Pastdagi roʻyxatda tekshirib chiqing.` : "");
-    $("#aiFile").value = "";
+    $("#aiFile").value = ""; $("#aiFileName").textContent = "Fayl tanlash uchun bosing";
   } catch (e) { note(msg, "Xato: " + (e.message || e), true); }
-  btn.disabled = false;
+  loader(false); btn.disabled = false;
 };
 $("#tpGo").onclick = async () => {
   const topic = $("#tpTopic").value.trim(), msg = $("#tpMsg"), out = $("#tpOut"), btn = $("#tpGo");
-  out.hidden = true;
+  out.hidden = true; note(msg, "");
   if (topic.length < 3) return note(msg, "Mavzuni yozing (kamida 3 harf).", true);
-  btn.disabled = true; note(msg, "AI test tuzyapti… yarim daqiqagacha ketishi mumkin, sahifani yopmang.");
+  btn.disabled = true; loader(true, "topic");
   try {
     const data = await callAi({ topic, count: +$("#tpCount").value, level: $("#tpLevel").value.trim() });
     const qs = data.questions || [];
     if (!qs.length) throw new Error("AI savol tuza olmadi. Mavzuni aniqroq yozing.");
     const title = data.title || topic.slice(0, 80);
     const id = await saveAiTest(title, qs);
-    note(msg, "");
     showAiResult(out, id, title, qs, [], "Savollarni AI tuzdi. Oʻquvchilarga yuborishdan oldin toʻgʻri javoblarni (yashil belgi) tekshirib chiqing.");
   } catch (e) { note(msg, "Xato: " + (e.message || e), true); }
-  btn.disabled = false;
+  loader(false); btn.disabled = false;
 };
 $("#aiOut").onclick = $("#tpOut").onclick = async e => {
   const b = e.target.closest("button[data-l]"); if (!b) return;
-  try { await navigator.clipboard.writeText(b.dataset.l); }
-  catch { b.previousElementSibling.select(); document.execCommand("copy"); }
-  toast("Havola nusxalandi");
+  await copyText(b.dataset.l); toast("Havola nusxalandi");
 };
 
 /* ---------- MENING TESTLARIM ---------- */
-const linkOf = id => location.origin + location.pathname + "?test=" + id;
-async function loadTests(){
-  const box = $("#myTests"); box.innerHTML = `<div class="card">Yuklanmoqda…</div>`;
-  // Supabase: faqat oʻzimning testlarim
-  const { data, error } = await sb.from("tests").select("id,title,questions,created_at").eq("creator_id", user.id).order("created_at", { ascending: false });
-  if (error) return box.innerHTML = `<div class="card msg err">${esc(error.message)}</div>`;
-  if (!data.length) return box.innerHTML = `<div class="card">Hali test yoʻq. “Test yaratish” boʻlimidan birinchi testni tuzing.</div>`;
-  box.innerHTML = data.map(t => `<div class="card">
-    <h3>${esc(t.title)}</h3>
-    <p class="mut">${t.questions.length} ta savol · ${fmt(t.created_at)}</p>
-    <div class="link-box"><input readonly value="${esc(linkOf(t.id))}" aria-label="Test havolasi"><button class="sm cp" data-l="${esc(linkOf(t.id))}">Nusxalash</button></div>
-    <div class="row" style="margin-top:12px">
-      <a href="${esc(linkOf(t.id))}" target="_blank" rel="noopener"><button class="alt sm" type="button">Ochish</button></a>
-      <button class="alt sm" data-r="${t.id}">Natijalari</button>
-      <button class="alt sm danger" data-d="${t.id}">Oʻchirish</button>
-    </div></div>`).join("");
+function renderTests(){
+  const sort = $("#tSort").value, cnt = {};
+  DB.results.forEach(r => cnt[r.test_id] = (cnt[r.test_id] || 0) + 1);
+  let rows = DB.tests.filter(t => qmatch(t.title));
+  rows.sort((a, b) => sort === "old" ? new Date(a.created_at) - new Date(b.created_at) : sort === "name" ? a.title.localeCompare(b.title, "uz") : sort === "q" ? b.questions.length - a.questions.length : new Date(b.created_at) - new Date(a.created_at));
+  $("#tSub").textContent = `${DB.tests.length} ta test` + (S.q ? ` · topildi: ${rows.length}` : "");
+  chip($("#tChip"));
+  const box = $("#myTests");
+  if (!DB.tests.length) return box.innerHTML = `<div class="card">${emptyBox("fileText", "Hali test yoʻq. Birinchi testni yarating.", `<button class="btn sm" data-go="create" data-m="topic">${ic("plus")}Test yaratish</button>`)}</div>`;
+  if (!rows.length) return box.innerHTML = `<div class="card">${emptyBox("search", "Hech narsa topilmadi.")}</div>`;
+  box.innerHTML = `<div class="tgrid">` + rows.map(t => { const l = linkOf(t.id); return `<div class="card tcard">
+    <div class="row" style="flex-wrap:nowrap"><span class="tic" style="background:${gr(t.id)}">${ic("book")}</span><h3 class="grow">${esc(t.title)}</h3></div>
+    <div class="meta"><span>${ic("help")}${t.questions.length} ta savol</span><span>${ic("calendar")}${fmtD(t.created_at)}</span><span>${ic("users")}${cnt[t.id] || 0} ta natija</span></div>
+    <div class="link-box"><input readonly value="${esc(l)}" aria-label="Test havolasi"><button class="btn sm" data-act="copy" data-id="${t.id}">${ic("copy")}Nusxalash</button></div>
+    <div class="row">
+      <a class="btn ghost sm" href="${esc(l)}" target="_blank" rel="noopener">${ic("eye")}Ochish</a>
+      <button class="btn ghost sm" data-act="share" data-id="${t.id}">${ic("share")}Ulashish</button>
+      <button class="btn ghost sm" data-act="res" data-id="${t.id}">${ic("chart")}Natijalar</button>
+      <button class="btn ghost sm" data-act="edit" data-id="${t.id}">${ic("pencil")}Tahrirlash</button>
+      <button class="btn ghost sm danger" data-act="del" data-id="${t.id}">${ic("trash")}Oʻchirish</button>
+    </div></div>`; }).join("") + `</div>`;
 }
-$("#myTests").onclick = async e => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.l) {
-    try { await navigator.clipboard.writeText(b.dataset.l); toast("Havola nusxalandi"); }
-    catch { const i = b.previousElementSibling; i.select(); document.execCommand("copy"); toast("Havola nusxalandi"); }
-  }
-  if (b.dataset.r) { tab("results"); setTimeout(() => { $("#rFilter").value = b.dataset.r; renderRes(); }, 400); }
-  if (b.dataset.d && confirm("Test va uning barcha natijalari oʻchiriladi. Davom etasizmi?")) {
-    const { error } = await sb.from("tests").delete().eq("id", b.dataset.d);
-    if (error) return toast(error.message); toast("Oʻchirildi"); loadTests();
-  }
-};
+$("#tSort").onchange = renderTests;
 
 /* ---------- NATIJALAR ---------- */
-let allRes = [];
-async function loadResults(){
-  $("#resBox").innerHTML = "Yuklanmoqda…";
-  // Supabase: RLS faqat shu muallifning testlari natijalarini qaytaradi
-  const { data, error } = await sb.from("results").select("id,student_name,student_group,score,total,created_at,test_id,tests(title)").order("created_at", { ascending: false });
-  if (error) return $("#resBox").innerHTML = `<div class="msg err">${esc(error.message)}</div>`;
-  allRes = data;
-  const m = new Map(data.map(r => [r.test_id, r.tests?.title || "Test"]));
-  $("#rFilter").innerHTML = `<option value="">Barcha testlar</option>` + [...m].map(([id, t]) => `<option value="${id}">${esc(t)}</option>`).join("");
-  renderRes();
+function resRows(){
+  const f = $("#rFilter").value, s = $("#rSort").value;
+  const rows = DB.results.filter(r => (!f || r.test_id === f) && qmatch(r.student_name, r.student_group, r.tests?.title));
+  const by = {
+    new: (a, b) => new Date(b.created_at) - new Date(a.created_at), old: (a, b) => new Date(a.created_at) - new Date(b.created_at),
+    hi: (a, b) => pct(b) - pct(a), lo: (a, b) => pct(a) - pct(b), name: (a, b) => String(a.student_name).localeCompare(String(b.student_name), "uz")
+  };
+  return rows.sort(by[s] || by.new);
 }
-function renderRes(){
-  const f = $("#rFilter").value, rows = allRes.filter(r => !f || r.test_id === f);
-  if (!rows.length) return $("#resBox").innerHTML = `<p class="mut">Hozircha natija yoʻq. Test havolasini oʻquvchilarga yuboring.</p>`;
-  $("#resBox").innerHTML = `<table><thead><tr><th>Oʻquvchi</th><th>Guruh</th><th>Test</th><th>Ball</th><th>Foiz</th><th>Sana</th></tr></thead><tbody>` +
-    rows.map(r => { const p = r.total ? Math.round(r.score / r.total * 100) : 0;
-      return `<tr><td><b>${esc(r.student_name)}</b></td><td>${esc(r.student_group)}</td><td>${esc(r.tests?.title)}</td><td>${r.score} / ${r.total}</td><td><span class="pill ${p>=70?"g":p<40?"r":""}">${p}%</span></td><td class="mut">${fmt(r.created_at)}</td></tr>`; }).join("") + `</tbody></table>`;
+function fillFilter(){
+  const sel = $("#rFilter"), cur = sel.value, m = new Map(DB.tests.map(t => [t.id, t.title]));
+  DB.results.forEach(r => { if (!m.has(r.test_id)) m.set(r.test_id, r.tests?.title || "Test"); });
+  sel.innerHTML = `<option value="">Barcha testlar</option>` + [...m].map(([id, t]) => `<option value="${id}">${esc(t)}</option>`).join("");
+  sel.value = m.has(cur) ? cur : "";
 }
-$("#rFilter").onchange = renderRes;
-$("#rReload").onclick = loadResults;
+function renderResults(){
+  fillFilter(); chip($("#rChip"));
+  const rows = resRows(), box = $("#resBody");
+  if (!DB.results.length) return box.innerHTML = `<div class="card">${emptyBox("chart", "Hozircha natija yoʻq. Test havolasini oʻquvchilarga yuboring.", `<button class="btn sm" data-go="tests">${ic("link")}Havolalarni olish</button>`)}</div>`;
+  if (!rows.length) return box.innerHTML = `<div class="card">${emptyBox("search", "Bu filtr boʻyicha natija yoʻq.")}</div>`;
+  const ps = rows.map(pct), n = rows.length, avg = Math.round(ps.reduce((a, b) => a + b, 0) / n);
+  const best = Math.max(...ps), pass = ps.filter(p => p >= 60).length;
+  const bins = [[0, 39, "Past", "var(--bad)"], [40, 59, "Oʻrta", "var(--warn)"], [60, 79, "Yaxshi", "var(--blue)"], [80, 100, "Aʼlo", "var(--ok)"]]
+    .map(([a, b, l, c]) => ({ l, c, a, b, n: ps.filter(p => p >= a && p <= b).length }));
+  const mx = Math.max(1, ...bins.map(x => x.n));
+  const g = {}; rows.forEach(r => { (g[r.test_id] ||= { t: r.tests?.title || titleOf(r.test_id), s: 0, n: 0 }); g[r.test_id].s += pct(r); g[r.test_id].n++; });
+  const tops = Object.values(g).map(x => ({ t: x.t, v: Math.round(x.s / x.n) })).sort((a, b) => b.v - a.v).slice(0, 6);
+  const shown = rows.slice(0, S.lim);
+  box.innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><b>${n}</b><small>Natijalar</small></div><div class="kpi"><b>${avg}%</b><small>Oʻrtacha foiz</small></div>
+      <div class="kpi"><b>${best}%</b><small>Eng yuqori</small></div><div class="kpi"><b>${Math.round(pass / n * 100)}%</b><small>60% dan yuqori</small></div>
+    </div>
+    <div class="charts">
+      <div class="card"><div class="card-h"><h3>${ic("chart")}Natijalar taqsimoti</h3></div>
+        <div class="vbars">${bins.map(x => `<div class="vb"><b>${x.n}</b><i style="height:${Math.round(x.n / mx * 100)}%;background:${x.c}"></i><small>${x.l}<br>${x.a}–${x.b}%</small></div>`).join("")}</div></div>
+      <div class="card"><div class="card-h"><h3>${ic("trend")}Testlar boʻyicha oʻrtacha</h3></div>
+        ${tops.map(x => `<div class="hbar"><span title="${esc(x.t)}">${esc(x.t)}</span><b>${x.v}%</b><div class="bar"><i class="${cls(x.v)}" style="width:${x.v}%"></i></div></div>`).join("")}</div>
+    </div>
+    <div class="card"><div class="tw"><table class="tbl"><thead><tr><th>Oʻquvchi</th><th>Guruh</th><th>Test</th><th>Toʻgʻri</th><th>Notoʻgʻri</th><th>Foiz</th><th>Sana</th></tr></thead><tbody>
+      ${shown.map(r => { const p = pct(r); return `<tr><td data-l="Oʻquvchi"><b>${esc(r.student_name)}</b></td><td data-l="Guruh">${esc(r.student_group)}</td><td data-l="Test">${esc(r.tests?.title)}</td>
+        <td data-l="Toʻgʻri"><span class="pill g">${r.score}</span></td><td data-l="Notoʻgʻri"><span class="pill r">${Math.max(0, r.total - r.score)}</span></td>
+        <td data-l="Foiz"><div class="pc"><div class="bar"><i class="${cls(p)}" style="width:${p}%"></i></div><b>${p}%</b></div></td><td data-l="Sana" class="mut">${fmt(r.created_at)}</td></tr>`; }).join("")}
+    </tbody></table></div>
+    ${rows.length > shown.length ? `<div class="center" style="margin-top:14px"><button class="btn ghost" id="rMore">Yana koʻrsatish (${rows.length - shown.length})</button></div>` : ""}</div>`;
+  const more = $("#rMore"); if (more) more.onclick = () => { S.lim += 40; renderResults(); };
+}
+$("#rFilter").onchange = () => { S.lim = 40; renderResults(); };
+$("#rSort").onchange = renderResults;
+$("#rReload").onclick = () => { DB.loaded = false; visit("results"); };
 $("#rExport").onclick = () => {
-  const f = $("#rFilter").value, rows = allRes.filter(r => !f || r.test_id === f);
+  const rows = resRows();
   if (!rows.length) return toast("Yuklab olish uchun natija yoʻq");
   const data = rows.map(r => ({
     "Oʻquvchi": r.student_name, "Guruh": r.student_group, "Test": r.tests?.title || "",
-    "Ball": r.score, "Jami": r.total, "Foiz (%)": r.total ? Math.round(r.score / r.total * 100) : 0, "Sana": fmt(r.created_at)
+    "Toʻgʻri": r.score, "Notoʻgʻri": Math.max(0, r.total - r.score), "Jami": r.total, "Foiz (%)": pct(r), "Sana": fmt(r.created_at)
   }));
   const ws = XLSX.utils.json_to_sheet(data);
-  ws["!cols"] = [{wch:28},{wch:14},{wch:30},{wch:7},{wch:7},{wch:10},{wch:18}];
+  ws["!cols"] = [{wch:28},{wch:14},{wch:30},{wch:9},{wch:11},{wch:7},{wch:10},{wch:18}];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Natijalar");
   XLSX.writeFile(wb, "natijalar-" + new Date().toISOString().slice(0, 10) + ".xlsx");
   toast("Excel fayl yuklab olindi");
+};
+
+/* ---------- ISHTIROKCHILAR ---------- */
+function renderPeople(){
+  chip($("#pChip"));
+  const m = new Map();
+  DB.results.forEach(r => {
+    const k = pkey(r), x = m.get(k) || { name: r.student_name, group: r.student_group, n: 0, s: 0, best: 0, last: r.created_at };
+    x.n++; x.s += pct(r); x.best = Math.max(x.best, pct(r)); if (new Date(r.created_at) > new Date(x.last)) x.last = r.created_at; m.set(k, x);
+  });
+  const rows = [...m.values()].filter(x => qmatch(x.name, x.group)).sort((a, b) => b.n - a.n || String(a.name).localeCompare(String(b.name), "uz"));
+  const box = $("#peopleBody");
+  if (!m.size) return box.innerHTML = `<div class="card">${emptyBox("users", "Hozircha ishtirokchi yoʻq.")}</div>`;
+  if (!rows.length) return box.innerHTML = `<div class="card">${emptyBox("search", "Hech narsa topilmadi.")}</div>`;
+  box.innerHTML = `<div class="card"><div class="tw"><table class="tbl"><thead><tr><th>Ishtirokchi</th><th>Guruh</th><th>Urinishlar</th><th>Oʻrtacha</th><th>Eng yaxshi</th><th>Oxirgi</th></tr></thead><tbody>` +
+    rows.map(x => { const a = Math.round(x.s / x.n); return `<tr><td data-l="Ishtirokchi"><div class="row" style="flex-wrap:nowrap;gap:10px"><span class="av" style="background:${gr(x.name)};width:32px;height:32px;font-size:.8rem">${esc(String(x.name).charAt(0).toUpperCase())}</span><b>${esc(x.name)}</b></div></td>
+      <td data-l="Guruh">${esc(x.group)}</td><td data-l="Urinishlar">${x.n}</td><td data-l="Oʻrtacha"><span class="pill ${a >= 70 ? "g" : a < 40 ? "r" : ""}">${a}%</span></td>
+      <td data-l="Eng yaxshi"><span class="pill b">${x.best}%</span></td><td data-l="Oxirgi" class="mut">${fmt(x.last)}</td></tr>`; }).join("") + `</tbody></table></div></div>`;
+}
+
+/* ---------- SOZLAMALAR ---------- */
+function fillSettings(){
+  $("#setName").value = user?.user_metadata?.full_name || ""; $("#setEmail").value = user?.email || "";
+  ["#setMsg","#setPassMsg"].forEach(s => note($(s), ""));
+  $("#setPass").value = $("#setPass2").value = "";
+}
+$("#setSave").onclick = async () => {
+  const name = $("#setName").value.trim(), msg = $("#setMsg"); $("#setSave").disabled = true;
+  const { data, error } = await sb.auth.updateUser({ data: { full_name: name } });
+  $("#setSave").disabled = false;
+  if (error) return note(msg, trErr(error.message), true);
+  if (data?.user) user = data.user; userBits(); note(msg, "Saqlandi."); toast("Profil yangilandi");
+};
+$("#setPassBtn").onclick = async () => {
+  const p1 = $("#setPass").value, p2 = $("#setPass2").value, msg = $("#setPassMsg");
+  if (p1.length < 6) return note(msg, "Parol kamida 6 belgidan iborat boʻlsin.", true);
+  if (p1 !== p2) return note(msg, "Parollar bir xil emas.", true);
+  $("#setPassBtn").disabled = true;
+  const { error } = await sb.auth.updateUser({ password: p1 });
+  $("#setPassBtn").disabled = false;
+  if (error) return note(msg, trErr(error.message), true);
+  $("#setPass").value = $("#setPass2").value = ""; note(msg, "Parol yangilandi."); toast("Parol yangilandi");
 };
 
 /* ---------- OʻQUVCHI ---------- */
@@ -525,7 +1176,7 @@ $("#sStart").onclick = () => {
 function drawQ(){
   const q = T.questions[idx];
   $("#sBars").innerHTML = T.questions.map((_, i) => `<span class="${i < idx ? "d" : i === idx ? "c" : ""}"></span>`).join("");
-  $("#sNum").textContent = `Savol ${idx+1} / ${T.questions.length}`;
+  $("#sNum").textContent = `Savol ${idx + 1} / ${T.questions.length}`;
   $("#sQ").textContent = q.q;
   $("#sOpts").innerHTML = q.options.map((o, i) => `<button class="ans" data-i="${i}"><span class="L">${LET[i]}</span><span>${esc(o)}</span></button>`).join("");
   $("#sNext").textContent = idx === T.questions.length - 1 ? "Yakunlash" : "Keyingisi";
@@ -539,7 +1190,7 @@ $("#sOpts").onclick = e => {
 $("#sNext").onclick = () => { if (idx < T.questions.length - 1) { idx++; drawQ(); } else finish(); };
 
 function confetti(){
-  const c = document.createElement("div"); c.className = "confetti"; const col = ["#7c5cff","#22d3ee","#ff5fa2","#ffd23f","#34e8a0"];
+  const c = document.createElement("div"); c.className = "confetti"; const col = ["#6366f1","#3b82f6","#8b5cf6","#fbbf24","#34d399"];
   for (let i = 0; i < 70; i++) { const e = document.createElement("i"); e.style.cssText = `left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${Math.random()*.7}s;animation-duration:${2.2+Math.random()*2}s`; c.appendChild(e); }
   document.body.appendChild(c); setTimeout(() => c.remove(), 5200);
 }
@@ -551,6 +1202,7 @@ async function finish(){
   const p = Math.round(score / total * 100);
   $("#sWho").textContent = name + " · " + grp; $("#sScore").textContent = `${score}/${total}`;
   $("#sPct").textContent = p >= 85 ? `Ajoyib natija! ${p}%` : p >= 60 ? `Yaxshi! ${p}%` : `${p}% — yana urinib koʻring`;
+  $("#sSplit").innerHTML = `<span class="a">Toʻgʻri: ${score}</span><span class="b">Notoʻgʻri: ${total - score}</span>`;
   if (p >= 60) confetti();
   send();
 }
