@@ -195,6 +195,7 @@ details summary{cursor:pointer;padding:6px 0}
         <h2 class="grow" style="margin:0">Kelgan natijalar</h2>
         <select id="rFilter" style="width:auto;max-width:100%"></select>
         <button class="alt sm" id="rReload">Yangilash</button>
+        <button class="alt sm" id="rExport">Excel</button>
       </div>
       <div class="tw" style="margin-top:12px"><div id="resBox"></div></div>
     </div>
@@ -488,6 +489,19 @@ function renderRes(){
 }
 $("#rFilter").onchange = renderRes;
 $("#rReload").onclick = loadResults;
+$("#rExport").onclick = () => {
+  const f = $("#rFilter").value, rows = allRes.filter(r => !f || r.test_id === f);
+  if (!rows.length) return toast("Yuklab olish uchun natija yoʻq");
+  const data = rows.map(r => ({
+    "Oʻquvchi": r.student_name, "Guruh": r.student_group, "Test": r.tests?.title || "",
+    "Ball": r.score, "Jami": r.total, "Foiz (%)": r.total ? Math.round(r.score / r.total * 100) : 0, "Sana": fmt(r.created_at)
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  ws["!cols"] = [{wch:28},{wch:14},{wch:30},{wch:7},{wch:7},{wch:10},{wch:18}];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Natijalar");
+  XLSX.writeFile(wb, "natijalar-" + new Date().toISOString().slice(0, 10) + ".xlsx");
+  toast("Excel fayl yuklab olindi");
+};
 
 /* ---------- OʻQUVCHI ---------- */
 let T = null, idx = 0, picked = [], name = "", grp = "";
