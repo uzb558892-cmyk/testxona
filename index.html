@@ -1254,12 +1254,31 @@ $("#sStart").onclick = () => {
   if (name.length < 2) return note($("#sIntroMsg"), "Familiya va ismingizni kiriting.", true);
   if (!grp) return note($("#sIntroMsg"), "Guruhingizni kiriting.", true);
   $("#sIntro").hidden = true; $("#sQuiz").hidden = false; idx = 0; picked = []; checked = [];
+  function resolveCorrectIdx(q){
+    if (Number.isInteger(q.correct) && q.correct >= 0 && q.correct < q.options.length) return q.correct;
+    if (typeof q.correct === "string") {
+      const s = q.correct.trim();
+      const n = Number(s);
+      if (Number.isInteger(n) && n >= 0 && n < q.options.length) return n;
+      const letIdx = LET.findIndex(x => x.toUpperCase() === s.toUpperCase());
+      if (letIdx >= 0 && letIdx < q.options.length) return letIdx;
+      const optIdx = q.options.findIndex(o => String(o).trim() === s);
+      if (optIdx >= 0) return optIdx;
+    }
+    return 0;
+  }
+
   T.questions = shuf(T0).map(q => {
-    const order = shuf(q.options.map((_, i) => i));
+    const opts = Array.isArray(q.options) ? q.options.slice() : [];
+    const baseCorr = resolveCorrectIdx(q);
+    let order = shuf(opts.map((_, i) => i));
+    if (opts.length > 1 && order.every((val, idx2) => val === idx2)) {
+      order = order.slice(1).concat(order[0]);
+    }
     return {
       ...q,
-      options: order.map(i => q.options[i]),
-      correct: order.indexOf(q.correct)
+      options: order.map(i => opts[i]),
+      correct: order.indexOf(baseCorr)
     };
   });
   drawQ();
