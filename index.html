@@ -32,8 +32,8 @@ h2{font-size:1.5rem;font-weight:800}h3{font-size:1.2rem;font-weight:600}
 #userBox{flex-wrap:nowrap;gap:8px}
 #userEmail{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem}
 .card{background:var(--card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);padding:22px;margin-bottom:18px;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
-#aiCard{position:relative;border-color:transparent;background:linear-gradient(#14152e,#14152e) padding-box,linear-gradient(135deg,#7c5cff,#22d3ee,#ff5fa2) border-box;border:1.5px solid transparent}
-#aiCard::before{content:"AI";position:absolute;top:-12px;right:18px;background:var(--g2);color:#1a1030;font:800 .8rem "Bricolage Grotesque";padding:4px 14px;border-radius:99px;box-shadow:0 6px 20px rgba(255,95,162,.5)}
+#aiCard,#topicCard{position:relative;border-color:transparent;background:linear-gradient(#14152e,#14152e) padding-box,linear-gradient(135deg,#7c5cff,#22d3ee,#ff5fa2) border-box;border:1.5px solid transparent}
+#aiCard::before,#topicCard::before{content:"AI";position:absolute;top:-12px;right:18px;background:var(--g2);color:#1a1030;font:800 .8rem "Bricolage Grotesque";padding:4px 14px;border-radius:99px;box-shadow:0 6px 20px rgba(255,95,162,.5)}
 label.f{display:block;font-weight:700;font-size:.85rem;margin:14px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 input,textarea,select{width:100%;font:inherit;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:13px 14px;transition:.2s}
 input::placeholder,textarea::placeholder{color:#7d81ad}
@@ -115,7 +115,7 @@ details summary{cursor:pointer;padding:6px 0}
     <div>
       <h1>Test tuzing, havolani ulashing, natijani koʻring.</h1>
       <p class="mut">Oʻqituvchilar uchun: savollarni yozing, tayyor havolani oʻquvchilarga yuboring. Ball avtomatik hisoblanadi va sizning profilingizda saqlanadi.</p>
-      <div class="chips"><span>✦ Fayldan AI bilan test</span><span>🔗 Bir havola</span><span>📊 Avto natija</span></div>
+      <div class="chips"><span>✦ Fayl yoki mavzudan AI test</span><span>🔗 Bir havola</span><span>📊 Avto natija</span></div>
     </div>
     <form class="card" id="authForm">
       <h2 id="authTitle">Tizimga kirish</h2>
@@ -141,6 +141,26 @@ details summary{cursor:pointer;padding:6px 0}
   </div>
 
   <div id="t-create">
+    <div class="card" id="topicCard">
+      <h2>Mavzu boʻyicha AI test</h2>
+      <p class="mut">Mavzuni yozing, AI tayyor test tuzib, havola beradi. Fayl shart emas.</p>
+      <label class="f" for="tpTopic">Mavzu</label>
+      <textarea id="tpTopic" rows="2" maxlength="600" placeholder="Masalan: Fotosintez, biologiya"></textarea>
+      <div class="row">
+        <div class="grow" style="min-width:140px">
+          <label class="f" for="tpCount">Savollar soni</label>
+          <select id="tpCount"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select>
+        </div>
+        <div class="grow" style="min-width:140px">
+          <label class="f" for="tpLevel">Sinf / daraja (ixtiyoriy)</label>
+          <input id="tpLevel" maxlength="100" placeholder="Masalan: 7-sinf">
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="sun" id="tpGo" type="button">Test tuzish</button></div>
+      <div id="tpMsg" class="msg" hidden></div>
+      <div id="tpOut" hidden></div>
+    </div>
+
     <div class="card" id="aiCard">
       <h2>AI bilan test yaratish</h2>
       <p class="mut">Savollar yozilgan Excel, Word (.docx), PDF yoki matn faylini yuklang. AI savollarni oʻzi topib, tayyor test va havola beradi.</p>
@@ -355,6 +375,26 @@ async function fileToPayload(f){
   }
   return { text: await f.text() };   // txt, csv
 }
+async function callAi(body){
+  // Supabase Edge Function "ai-test": AI kaliti serverda, brauzerda emas
+  const { data, error } = await sb.functions.invoke("ai-test", { body });
+  if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (_) {} throw new Error(m); }
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+async function saveAiTest(title, qs){
+  const { data: row, error } = await sb.from("tests").insert({ creator_id: user.id, title, questions: qs }).select("id").single();
+  if (error) throw error;
+  return row.id;
+}
+function showAiResult(out, id, title, qs, g, warn){
+  const link = linkOf(id);
+  out.innerHTML = `<div class="msg" style="background:#b8f5dc">Tayyor! ${qs.length} ta savol topildi: <b>${esc(title)}</b></div>
+      ${warn ? `<div class="msg err">${esc(warn)}</div>` : ""}
+      <div class="link-box"><input readonly value="${esc(link)}" aria-label="Test havolasi"><button class="sm" data-l="${esc(link)}">Nusxalash</button></div>
+      <details style="margin-top:12px"><summary><b>Savollarni tekshirish</b></summary>${qs.map((q, i) => `<div class="qb"><b>${i+1}. ${esc(q.q)}</b>${g.includes(i) ? ` <span class="pill r">AI aniqladi</span>` : ""}${q.options.map((o, j) => `<div style="margin-top:6px;${j === q.correct ? "color:var(--ok);font-weight:800" : ""}">${LET[j]}) ${esc(o)}${j === q.correct ? " ✓" : ""}</div>`).join("")}</div>`).join("")}</details>`;
+  out.hidden = false;
+}
 $("#aiGo").onclick = async () => {
   const f = $("#aiFile").files[0], msg = $("#aiMsg"), out = $("#aiOut"), btn = $("#aiGo");
   out.hidden = true;
@@ -362,27 +402,34 @@ $("#aiGo").onclick = async () => {
   if (f.size > 5 * 1024 * 1024) return note(msg, "Fayl 5 MB dan katta. Uni qismlarga boʻling.", true);
   btn.disabled = true; note(msg, "AI savollarni oʻqiyapti… 1–2 daqiqa ketishi mumkin, sahifani yopmang.");
   try {
-    const body = await fileToPayload(f);
-    // Supabase Edge Function "ai-test": AI kaliti serverda, brauzerda emas
-    const { data, error } = await sb.functions.invoke("ai-test", { body });
-    if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (_) {} throw new Error(m); }
-    if (data?.error) throw new Error(data.error);
+    const data = await callAi(await fileToPayload(f));
     const qs = data.questions || [];
     if (!qs.length) throw new Error("Faylda test savollari topilmadi.");
     const title = $("#aiTitle").value.trim() || data.title || f.name.replace(/\.[^.]+$/, "");
-    const { data: row, error: e2 } = await sb.from("tests").insert({ creator_id: user.id, title, questions: qs }).select("id").single();
-    if (e2) throw e2;
-    const link = linkOf(row.id), g = data.guessed || [];
+    const id = await saveAiTest(title, qs), g = data.guessed || [];
     note(msg, "");
-    out.innerHTML = `<div class="msg" style="background:#b8f5dc">Tayyor! ${qs.length} ta savol topildi: <b>${esc(title)}</b></div>
-      ${g.length ? `<div class="msg err">Faylda toʻgʻri javobi koʻrsatilmagan ${g.length} ta savolni AI oʻzi yechdi. Pastdagi roʻyxatda tekshirib chiqing.</div>` : ""}
-      <div class="link-box"><input readonly value="${esc(link)}" aria-label="Test havolasi"><button class="sm" data-l="${esc(link)}">Nusxalash</button></div>
-      <details style="margin-top:12px"><summary><b>Savollarni tekshirish</b></summary>${qs.map((q, i) => `<div class="qb"><b>${i+1}. ${esc(q.q)}</b>${g.includes(i) ? ` <span class="pill r">AI aniqladi</span>` : ""}${q.options.map((o, j) => `<div style="margin-top:6px;${j === q.correct ? "color:var(--ok);font-weight:800" : ""}">${LET[j]}) ${esc(o)}${j === q.correct ? " ✓" : ""}</div>`).join("")}</div>`).join("")}</details>`;
-    out.hidden = false; $("#aiFile").value = "";
+    showAiResult(out, id, title, qs, g, g.length ? `Faylda toʻgʻri javobi koʻrsatilmagan ${g.length} ta savolni AI oʻzi yechdi. Pastdagi roʻyxatda tekshirib chiqing.` : "");
+    $("#aiFile").value = "";
   } catch (e) { note(msg, "Xato: " + (e.message || e), true); }
   btn.disabled = false;
 };
-$("#aiOut").onclick = async e => {
+$("#tpGo").onclick = async () => {
+  const topic = $("#tpTopic").value.trim(), msg = $("#tpMsg"), out = $("#tpOut"), btn = $("#tpGo");
+  out.hidden = true;
+  if (topic.length < 3) return note(msg, "Mavzuni yozing (kamida 3 harf).", true);
+  btn.disabled = true; note(msg, "AI test tuzyapti… yarim daqiqagacha ketishi mumkin, sahifani yopmang.");
+  try {
+    const data = await callAi({ topic, count: +$("#tpCount").value, level: $("#tpLevel").value.trim() });
+    const qs = data.questions || [];
+    if (!qs.length) throw new Error("AI savol tuza olmadi. Mavzuni aniqroq yozing.");
+    const title = data.title || topic.slice(0, 80);
+    const id = await saveAiTest(title, qs);
+    note(msg, "");
+    showAiResult(out, id, title, qs, [], "Savollarni AI tuzdi. Oʻquvchilarga yuborishdan oldin toʻgʻri javoblarni (yashil belgi) tekshirib chiqing.");
+  } catch (e) { note(msg, "Xato: " + (e.message || e), true); }
+  btn.disabled = false;
+};
+$("#aiOut").onclick = $("#tpOut").onclick = async e => {
   const b = e.target.closest("button[data-l]"); if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.l); }
   catch { b.previousElementSibling.select(); document.execCommand("copy"); }
