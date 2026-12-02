@@ -114,8 +114,20 @@ th{font-size:.85rem;color:var(--mut)}
   </div>
 
   <div id="t-create">
+    <div class="card" id="aiCard">
+      <h2>AI bilan test yaratish</h2>
+      <p class="mut">Savollar yozilgan Excel, Word (.docx), PDF yoki matn faylini yuklang. AI savollarni oʻzi topib, tayyor test va havola beradi.</p>
+      <label class="f" for="aiTitle">Test nomi (ixtiyoriy)</label>
+      <input id="aiTitle" maxlength="200" placeholder="Boʻsh qolsa, AI oʻzi nom qoʻyadi">
+      <label class="f" for="aiFile">Fayl (5 MB gacha)</label>
+      <input id="aiFile" type="file" accept=".xlsx,.xls,.csv,.docx,.pdf,.txt">
+      <div class="row" style="margin-top:14px"><button class="sun" id="aiGo" type="button">AI bilan yaratish</button></div>
+      <div id="aiMsg" class="msg" hidden></div>
+      <div id="aiOut" hidden></div>
+    </div>
+
     <div class="card">
-      <h2>Yangi test</h2>
+      <h2>Yangi test (qoʻlda)</h2>
       <label class="f" for="tTitle">Test nomi</label>
       <input id="tTitle" maxlength="200" placeholder="Masalan: Matematika, 5-sinf">
       <div id="qList"></div>
@@ -176,6 +188,8 @@ th{font-size:.85rem;color:var(--mut)}
 <div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
 /* ============================================================
    SUPABASE ULANISH JOYI — FAQAT SHU IKKI QATORNI ALMASHTIRING
@@ -190,7 +204,8 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const LET = ["A", "B", "C"];
+const LET = ["A", "B", "C", "D", "E", "F"];   // qoʻlda yaratishda A-C, AI testlarida 6 tagacha
+const LET3 = LET.slice(0, 3);
 const configured = !SUPABASE_URL.includes("YOUR-") && !SUPABASE_ANON_KEY.includes("YOUR-");
 const sb = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
@@ -268,7 +283,7 @@ function addQ(){
   const id = ++qn, d = document.createElement("div"); d.className = "qb";
   d.innerHTML = `<div class="qb-h"><b class="qno"></b><button type="button" class="alt sm danger rm">Oʻchirish</button></div>
     <textarea class="qt" rows="2" placeholder="Savol matni"></textarea>
-    ${LET.map((L,i) => `<label class="opt"><input type="radio" name="c${id}" value="${i}" ${i===0?"checked":""} title="Toʻgʻri javob"><span class="L">${L}</span><input class="ot" placeholder="${L} variant"></label>`).join("")}`;
+    ${LET3.map((L,i) => `<label class="opt"><input type="radio" name="c${id}" value="${i}" ${i===0?"checked":""} title="Toʻgʻri javob"><span class="L">${L}</span><input class="ot" placeholder="${L} variant"></label>`).join("")}`;
   $("#qList").appendChild(d); renum();
 }
 function renum(){ $$(".qb").forEach((b,i) => $(".qno", b).textContent = "Savol " + (i+1)); }
@@ -294,6 +309,57 @@ $("#saveT").onclick = async () => {
   if (error) return note(msg, "Saqlanmadi: " + error.message, true);
   note(msg, ""); $("#tTitle").value = ""; $("#qList").innerHTML = ""; addQ();
   toast("Test saqlandi"); tab("tests");
+};
+
+/* ---------- AI BILAN TEST YARATISH ---------- */
+function b64(buf){ const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+async function fileToPayload(f){
+  const ext = f.name.split(".").pop().toLowerCase(), buf = await f.arrayBuffer();
+  if (ext === "pdf") return { pdf_base64: b64(buf) };
+  if (ext === "doc") throw new Error("Eski .doc format qoʻllanmaydi. Faylni Word'da .docx qilib saqlang.");
+  if (ext === "docx") {
+    const r = await mammoth.convertToHtml({ arrayBuffer: buf });
+    const h = r.value.replace(/<img[^>]*>/g, "").replace(/<\/?(strong|b)>/g, "**").replace(/<\/(p|li|tr|h\d)>/g, "\n").replace(/<\/t[dh]>/g, " | ");
+    return { text: new DOMParser().parseFromString(h, "text/html").body.textContent };
+  }
+  if (ext === "xlsx" || ext === "xls") {
+    const wb = XLSX.read(buf, { type: "array" });
+    return { text: wb.SheetNames.map(n => "### " + n + "\n" + XLSX.utils.sheet_to_csv(wb.Sheets[n])).join("\n\n") };
+  }
+  return { text: await f.text() };   // txt, csv
+}
+$("#aiGo").onclick = async () => {
+  const f = $("#aiFile").files[0], msg = $("#aiMsg"), out = $("#aiOut"), btn = $("#aiGo");
+  out.hidden = true;
+  if (!f) return note(msg, "Avval fayl tanlang.", true);
+  if (f.size > 5 * 1024 * 1024) return note(msg, "Fayl 5 MB dan katta. Uni qismlarga boʻling.", true);
+  btn.disabled = true; note(msg, "AI savollarni oʻqiyapti… 1–2 daqiqa ketishi mumkin, sahifani yopmang.");
+  try {
+    const body = await fileToPayload(f);
+    // Supabase Edge Function "ai-test": AI kaliti serverda, brauzerda emas
+    const { data, error } = await sb.functions.invoke("ai-test", { body });
+    if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (_) {} throw new Error(m); }
+    if (data?.error) throw new Error(data.error);
+    const qs = data.questions || [];
+    if (!qs.length) throw new Error("Faylda test savollari topilmadi.");
+    const title = $("#aiTitle").value.trim() || data.title || f.name.replace(/\.[^.]+$/, "");
+    const { data: row, error: e2 } = await sb.from("tests").insert({ creator_id: user.id, title, questions: qs }).select("id").single();
+    if (e2) throw e2;
+    const link = linkOf(row.id), g = data.guessed || [];
+    note(msg, "");
+    out.innerHTML = `<div class="msg" style="background:#c8f2df">Tayyor! ${qs.length} ta savol topildi: <b>${esc(title)}</b></div>
+      ${g.length ? `<div class="msg err">Faylda toʻgʻri javobi koʻrsatilmagan ${g.length} ta savolni AI oʻzi yechdi. Pastdagi roʻyxatda tekshirib chiqing.</div>` : ""}
+      <div class="link-box"><input readonly value="${esc(link)}" aria-label="Test havolasi"><button class="sm" data-l="${esc(link)}">Nusxalash</button></div>
+      <details style="margin-top:12px"><summary><b>Savollarni tekshirish</b></summary>${qs.map((q, i) => `<div class="qb"><b>${i+1}. ${esc(q.q)}</b>${g.includes(i) ? ` <span class="pill r">AI aniqladi</span>` : ""}${q.options.map((o, j) => `<div style="margin-top:6px;${j === q.correct ? "color:var(--ok);font-weight:800" : ""}">${LET[j]}) ${esc(o)}${j === q.correct ? " ✓" : ""}</div>`).join("")}</div>`).join("")}</details>`;
+    out.hidden = false; $("#aiFile").value = "";
+  } catch (e) { note(msg, "Xato: " + (e.message || e), true); }
+  btn.disabled = false;
+};
+$("#aiOut").onclick = async e => {
+  const b = e.target.closest("button[data-l]"); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.l); }
+  catch { b.previousElementSibling.select(); document.execCommand("copy"); }
+  toast("Havola nusxalandi");
 };
 
 /* ---------- MENING TESTLARIM ---------- */
