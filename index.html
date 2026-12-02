@@ -213,11 +213,11 @@ if (!configured) $("#cfgWarn").hidden = false;
 if (testId) { show("v-student"); loadTest(); }
 else if (!sb) { show("v-auth"); }
 else {
-  let cur = null;
+  let cur;  // undefined = hali tekshirilmagan (birinchi hodisa doim ishlaydi)
   // Supabase Auth: sessiyani kuzatish (sahifa ochilganda ham ishlaydi)
   sb.auth.onAuthStateChange((_e, session) => {
     const u = session?.user || null;
-    if ((u?.id || null) === (cur?.id || null)) return;
+    if (cur !== undefined && (u?.id || null) === (cur?.id || null)) return;
     cur = u; u ? enter(u) : leave();
   });
 }
