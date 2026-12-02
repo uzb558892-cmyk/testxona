@@ -1254,7 +1254,14 @@ $("#sStart").onclick = () => {
   if (name.length < 2) return note($("#sIntroMsg"), "Familiya va ismingizni kiriting.", true);
   if (!grp) return note($("#sIntroMsg"), "Guruhingizni kiriting.", true);
   $("#sIntro").hidden = true; $("#sQuiz").hidden = false; idx = 0; picked = []; checked = [];
-  T.questions = shuf(T0);   // har oʻquvchiga savollar tartibi aralashadi
+  T.questions = shuf(T0).map(q => {
+    const order = shuf(q.options.map((_, i) => i));
+    return {
+      ...q,
+      options: order.map(i => q.options[i]),
+      correct: order.indexOf(q.correct)
+    };
+  });
   drawQ();
 };
 let checked = [];
