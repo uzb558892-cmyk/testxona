@@ -998,53 +998,65 @@ function getSavedAiKeys() {
   return [...new Set(raw.split(/[\s,;]+/).map(k => k.trim()).filter(Boolean))];
 }
 
+function saveNewAiKeys(rawVal) {
+  const incoming = rawVal.split(/[\s,;]+/).map(k => k.trim()).filter(Boolean);
+  if (!incoming.length) return { ok: false, total: getSavedAiKeys().length };
+  const merged = [...new Set([...getSavedAiKeys(), ...incoming])];
+  localStorage.setItem(AI_KEYS_STORAGE, merged.join(", "));
+  return { ok: true, total: merged.length };
+}
+
 function updateAiKeysStatus() {
   const keys = getSavedAiKeys();
   const text = keys.length
-    ? `${keys.length} ta API kalit saqlangan (limit tugasa navbat bilan almashadi).`
+    ? `${keys.length} ta API kalit yashirin holda saqlangan (limit tugasa navbat bilan almashadi).`
     : "Saqlangan kalit yo‘q — serverdagi standart kalit ishlatiladi.";
   const st = $("#aiKeysStatus");
   if (st) st.textContent = text;
   const setSt = $("#setAiKeysStatus");
   if (setSt) setSt.textContent = text;
-  const setInp = $("#setAiKeysInput");
-  if (setInp && document.activeElement !== setInp) {
-    setInp.value = localStorage.getItem(AI_KEYS_STORAGE) || "";
-  }
 }
 
 $("#setAiKeysSave").onclick = () => {
   const val = $("#setAiKeysInput").value.trim();
-  const keys = [...new Set(val.split(/[\s,;]+/).map(k => k.trim()).filter(Boolean))];
-  if (keys.length) localStorage.setItem(AI_KEYS_STORAGE, keys.join(", "));
-  else localStorage.removeItem(AI_KEYS_STORAGE);
-  updateAiKeysStatus();
-  toast(keys.length ? `${keys.length} ta kalit saqlandi` : "Kalitlar tozalandi");
+  const res = saveNewAiKeys(val);
+  if (res.ok) {
+    $("#setAiKeysInput").value = "";
+    updateAiKeysStatus();
+    toast(`Muvaffaqiyatli saqlandi! Jami ${res.total} ta kalit`);
+  } else {
+    toast("Avval kamida bitta API kalit kiriting");
+  }
 };
 
 $("#setAiKeysClear").onclick = () => {
   localStorage.removeItem(AI_KEYS_STORAGE);
   $("#setAiKeysInput").value = "";
   updateAiKeysStatus();
-  toast("Kalitlar tozalandi");
+  toast("Barcha saqlangan kalitlar o‘chirildi");
 };
 
 $("#aiKeysToggle").onclick = () => {
   const box = $("#aiKeysBox");
   box.hidden = !box.hidden;
   if (!box.hidden) {
-    $("#aiKeysInput").value = localStorage.getItem(AI_KEYS_STORAGE) || "";
+    $("#aiKeysInput").value = "";
     updateAiKeysStatus();
   }
 };
 
 $("#aiKeysSave").onclick = () => {
   const val = $("#aiKeysInput").value.trim();
-  const keys = [...new Set(val.split(/[\s,;]+/).map(k => k.trim()).filter(Boolean))];
-  if (keys.length) localStorage.setItem(AI_KEYS_STORAGE, keys.join(", "));
-  else localStorage.removeItem(AI_KEYS_STORAGE);
-  updateAiKeysStatus();
-  toast(keys.length ? `${keys.length} ta kalit saqlandi` : "Kalitlar tozalandi");
+  const res = saveNewAiKeys(val);
+  if (res.ok) {
+    $("#aiKeysInput").value = "";
+    const box = $("#aiKeysBox");
+    if (box) box.hidden = true;
+    updateAiKeysStatus();
+    toast(`Muvaffaqiyatli saqlandi! Jami ${res.total} ta kalit`);
+  } else {
+    toast("Avval kamida bitta API kalit kiriting");
+  }
 };
 
 $("#aiKeysClear").onclick = () => {
