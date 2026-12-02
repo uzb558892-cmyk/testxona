@@ -820,7 +820,7 @@ document.addEventListener("click", e => {
 });
 function setMethod(m){
   S.method = m;
-  ["topic","file","manual"].forEach(x => $("#m-" + x).hidden = x !== m);
+  ["topic","file","photo","manual"].forEach(x => $("#m-" + x).hidden = x !== m);
   $$("#methodPick .mcard").forEach(b => b.classList.toggle("on", b.dataset.m2 === m));
 }
 $("#methodPick").onclick = e => { const b = e.target.closest("[data-m2]"); if (b) { setMethod(b.dataset.m2); go("create"); } };
