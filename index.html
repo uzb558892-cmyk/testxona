@@ -244,6 +244,10 @@ input[type=radio]:checked::after{transform:scale(1)}
 .ans{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line2);color:var(--tx);margin-top:12px;padding:15px;border-radius:14px;cursor:pointer;font-weight:500;font-size:1rem;min-height:56px;transition:.15s}
 .ans:hover{background:rgba(255,255,255,.07)}
 .ans.sel{background:rgba(99,102,241,.22);border-color:#818cf8;box-shadow:0 0 0 3px rgba(99,102,241,.22)}
+.ans.ok{background:rgba(52,211,153,.18);border-color:#34d399;color:#a7f3d0;box-shadow:0 0 0 3px rgba(52,211,153,.16)}
+.ans.err{background:rgba(248,113,113,.18);border-color:#f87171;color:#fecaca;box-shadow:0 0 0 3px rgba(248,113,113,.16)}
+.ans.locked{cursor:default;opacity:.95}
+.ans.locked:hover{background:inherit}
 #sQ{font-size:1.35rem;line-height:1.35}
 .big{font-size:4.8rem;line-height:1;font-weight:800;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
 .center{text-align:center}
@@ -1036,28 +1040,7 @@ $("#setAiKeysClear").onclick = () => {
   toast("Barcha saqlangan kalitlar o‘chirildi");
 };
 
-$("#aiKeysToggle").onclick = () => {
-  const box = $("#aiKeysBox");
-  box.hidden = !box.hidden;
-  if (!box.hidden) {
-    $("#aiKeysInput").value = "";
-    updateAiKeysStatus();
-  }
-};
 
-$("#aiKeysSave").onclick = () => {
-  const val = $("#aiKeysInput").value.trim();
-  const res = saveNewAiKeys(val);
-  if (res.ok) {
-    $("#aiKeysInput").value = "";
-    const box = $("#aiKeysBox");
-    if (box) box.hidden = true;
-    updateAiKeysStatus();
-    toast(`Muvaffaqiyatli saqlandi! Jami ${res.total} ta kalit`);
-  } else {
-    toast("Avval kamida bitta API kalit kiriting");
-  }
-};
 
 $("#aiKeysClear").onclick = () => {
   localStorage.removeItem(AI_KEYS_STORAGE);
@@ -1279,19 +1262,55 @@ $("#sStart").onclick = () => {
   T.questions = shuf(T0);   // har oʻquvchiga savollar tartibi aralashadi
   drawQ();
 };
+function paintAnswers(q, chosen){
+  const btns = $$("#sOpts .ans");
+  btns.forEach((btn, i) => {
+    btn.classList.remove("sel", "ok", "err");
+    btn.classList.add("locked");
+    btn.disabled = true;
+    const badge = btn.querySelector(".verdict");
+    if (badge) badge.remove();
+    if (i === q.correct) {
+      btn.classList.add("ok");
+      const tag = document.createElement("span");
+      tag.className = "verdict";
+      tag.style.cssText = "margin-left:auto;font-weight:700;font-size:.85rem";
+      tag.textContent = chosen === q.correct ? "✓ Toʻgʻri" : "✓ Toʻgʻri javob";
+      btn.appendChild(tag);
+    } else if (i === chosen) {
+      btn.classList.add("err");
+      const tag = document.createElement("span");
+      tag.className = "verdict";
+      tag.style.cssText = "margin-left:auto;font-weight:700;font-size:.85rem";
+      tag.textContent = "✕ Siz tanladingiz";
+      btn.appendChild(tag);
+    }
+  });
+}
+
 function drawQ(){
   const q = T.questions[idx];
   $("#sBars").innerHTML = T.questions.map((_, i) => `<span class="${i < idx ? "d" : i === idx ? "c" : ""}"></span>`).join("");
   $("#sNum").textContent = `Savol ${idx + 1} / ${T.questions.length}`;
   $("#sQ").textContent = q.q;
-  $("#sOpts").innerHTML = q.options.map((o, i) => `<button class="ans" data-i="${i}"><span class="L">${LET[i]}</span><span>${esc(o)}</span></button>`).join("");
+  $("#sOpts").innerHTML = q.options.map((o, i) => `<button type="button" class="ans" data-i="${i}"><span class="L">${LET[i]}</span><span>${esc(o)}</span></button>`).join("");
   $("#sNext").textContent = idx === T.questions.length - 1 ? "Yakunlash" : "Keyingisi";
-  $("#sNext").disabled = true;
+  if (picked[idx] !== undefined) {
+    paintAnswers(q, picked[idx]);
+    $("#sNext").disabled = false;
+  } else {
+    $("#sNext").disabled = true;
+  }
 }
+
 $("#sOpts").onclick = e => {
-  const b = e.target.closest(".ans"); if (!b) return;
-  $$(".ans").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
-  picked[idx] = +b.dataset.i; $("#sNext").disabled = false;
+  const b = e.target.closest(".ans");
+  if (!b || b.disabled || picked[idx] !== undefined) return;
+  const q = T.questions[idx];
+  const chosen = +b.dataset.i;
+  picked[idx] = chosen;
+  paintAnswers(q, chosen);
+  $("#sNext").disabled = false;
 };
 $("#sNext").onclick = () => { if (idx < T.questions.length - 1) { idx++; drawQ(); } else finish(); };
 
