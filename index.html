@@ -247,7 +247,7 @@ input[type=radio]:checked::after{transform:scale(1)}
 .ans.ok{background:rgba(52,211,153,.18);border-color:#34d399;color:#a7f3d0;box-shadow:0 0 0 3px rgba(52,211,153,.16)}
 .ans.err{background:rgba(248,113,113,.18);border-color:#f87171;color:#fecaca;box-shadow:0 0 0 3px rgba(248,113,113,.16)}
 .ans.locked{cursor:default;opacity:.95}
-.ans.locked:hover{background:inherit}
+.ans.locked:not(.ok):not(.err):hover{background:var(--panel2)}
 #sQ{font-size:1.35rem;line-height:1.35}
 .big{font-size:4.8rem;line-height:1;font-weight:800;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
 .center{text-align:center}
@@ -1253,10 +1253,12 @@ $("#sStart").onclick = () => {
   name = $("#sName").value.trim(); grp = $("#sGroup").value.trim();
   if (name.length < 2) return note($("#sIntroMsg"), "Familiya va ismingizni kiriting.", true);
   if (!grp) return note($("#sIntroMsg"), "Guruhingizni kiriting.", true);
-  $("#sIntro").hidden = true; $("#sQuiz").hidden = false; idx = 0; picked = [];
+  $("#sIntro").hidden = true; $("#sQuiz").hidden = false; idx = 0; picked = []; checked = [];
   T.questions = shuf(T0);   // har oʻquvchiga savollar tartibi aralashadi
   drawQ();
 };
+let checked = [];
+
 function paintAnswers(q, chosen){
   const btns = $$("#sOpts .ans");
   btns.forEach((btn, i) => {
@@ -1289,25 +1291,45 @@ function drawQ(){
   $("#sNum").textContent = `Savol ${idx + 1} / ${T.questions.length}`;
   $("#sQ").textContent = q.q;
   $("#sOpts").innerHTML = q.options.map((o, i) => `<button type="button" class="ans" data-i="${i}"><span class="L">${LET[i]}</span><span>${esc(o)}</span></button>`).join("");
-  $("#sNext").textContent = idx === T.questions.length - 1 ? "Yakunlash" : "Keyingisi";
-  if (picked[idx] !== undefined) {
+
+  if (checked[idx]) {
     paintAnswers(q, picked[idx]);
+    $("#sNext").textContent = idx === T.questions.length - 1 ? "Yakunlash" : "Keyingisi";
     $("#sNext").disabled = false;
   } else {
-    $("#sNext").disabled = true;
+    if (picked[idx] !== undefined) {
+      const b = $(`#sOpts .ans[data-i="${picked[idx]}"]`);
+      if (b) b.classList.add("sel");
+    }
+    $("#sNext").textContent = "Javobni tekshirish";
+    $("#sNext").disabled = picked[idx] === undefined;
   }
 }
 
 $("#sOpts").onclick = e => {
   const b = e.target.closest(".ans");
-  if (!b || b.disabled || picked[idx] !== undefined) return;
-  const q = T.questions[idx];
-  const chosen = +b.dataset.i;
-  picked[idx] = chosen;
-  paintAnswers(q, chosen);
+  if (!b || b.disabled || checked[idx]) return;
+  $$("#sOpts .ans").forEach(x => x.classList.remove("sel"));
+  b.classList.add("sel");
+  picked[idx] = +b.dataset.i;
   $("#sNext").disabled = false;
 };
-$("#sNext").onclick = () => { if (idx < T.questions.length - 1) { idx++; drawQ(); } else finish(); };
+
+$("#sNext").onclick = () => {
+  if (picked[idx] === undefined) return;
+  if (!checked[idx]) {
+    checked[idx] = true;
+    paintAnswers(T.questions[idx], picked[idx]);
+    $("#sNext").textContent = idx === T.questions.length - 1 ? "Yakunlash" : "Keyingisi";
+    return;
+  }
+  if (idx < T.questions.length - 1) {
+    idx++;
+    drawQ();
+  } else {
+    finish();
+  }
+};
 
 function confetti(){
   const c = document.createElement("div"); c.className = "confetti"; const col = ["#6366f1","#3b82f6","#8b5cf6","#fbbf24","#34d399"];
