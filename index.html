@@ -3,69 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080918">
 <title>Testxona — onlayn testlar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#14172b;--bg:#eef0ff;--card:#fff;--brand:#2d4bff;--sun:#ffd23f;--ok:#17a673;--bad:#e5484d;--mut:#5d6380;--line:#d9ddf5;
---sh:4px 4px 0 var(--ink);--r:14px}
+:root{--ink:#0a0b1f;--tx:#f3f4ff;--mut:#a3a7d1;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);
+--v:#7c5cff;--c:#22d3ee;--p:#ff5fa2;--sun:#ffd23f;--ok:#34e8a0;--bad:#ff6b73;--r:22px;
+--g1:linear-gradient(135deg,#7c5cff,#22d3ee);--g2:linear-gradient(135deg,#ffd23f,#ff5fa2)}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Manrope,system-ui,sans-serif;min-height:100vh}
-h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;line-height:1.1;margin:0 0 .5em}
-h1{font-size:clamp(2rem,7vw,3.2rem);font-weight:800}
-h2{font-size:1.5rem;font-weight:800}h3{font-size:1.15rem;font-weight:600}
+html{-webkit-text-size-adjust:100%;color-scheme:dark}
+body{margin:0;background:#080918;color:var(--tx);font:500 16px/1.55 Manrope,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+body::before{width:70vmax;height:70vmax;left:-25vmax;top:-25vmax;background:radial-gradient(circle,#6b46ff,transparent 65%)}
+body::after{width:60vmax;height:60vmax;right:-22vmax;bottom:-22vmax;background:radial-gradient(circle,#06b6d4,#ff5fa2 55%,transparent 70%);animation-delay:-6s}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;line-height:1.08;margin:0 0 .5em;letter-spacing:-.02em}
+h1{font-size:clamp(2.3rem,9vw,3.9rem);font-weight:800;background:linear-gradient(120deg,#fff 20%,#b9a8ff 55%,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.5rem;font-weight:800}h3{font-size:1.2rem;font-weight:600}
 [hidden]{display:none!important}
-.wrap{max-width:860px;margin:0 auto;padding:16px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;max-width:860px;margin:0 auto}
-.logo{font:800 1.4rem "Bricolage Grotesque",sans-serif;display:flex;align-items:center;gap:8px}
-.logo i{width:26px;height:26px;background:var(--sun);border:2px solid var(--ink);border-radius:8px;box-shadow:2px 2px 0 var(--ink);display:block}
-.card{background:var(--card);border:2px solid var(--ink);border-radius:var(--r);box-shadow:var(--sh);padding:20px;margin-bottom:18px}
-label.f{display:block;font-weight:700;font-size:.9rem;margin:12px 0 6px}
-input,textarea,select{width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:11px 12px}
-input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:12px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;max-width:880px;margin:0 auto}
+.logo{font:800 1.5rem "Bricolage Grotesque",sans-serif;display:flex;align-items:center;gap:10px;letter-spacing:-.02em}
+.logo i{width:34px;height:34px;background:var(--g1);border-radius:11px;box-shadow:0 0 28px rgba(124,92,255,.7);display:grid;place-items:center;font-style:normal;font-size:1.05rem}
+.logo i::after{content:"✦";color:#fff}
+#userBox{flex-wrap:nowrap;gap:8px}
+#userEmail{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem}
+.card{background:var(--card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);padding:22px;margin-bottom:18px;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+#aiCard{position:relative;border-color:transparent;background:linear-gradient(#14152e,#14152e) padding-box,linear-gradient(135deg,#7c5cff,#22d3ee,#ff5fa2) border-box;border:1.5px solid transparent}
+#aiCard::before{content:"AI";position:absolute;top:-12px;right:18px;background:var(--g2);color:#1a1030;font:800 .8rem "Bricolage Grotesque";padding:4px 14px;border-radius:99px;box-shadow:0 6px 20px rgba(255,95,162,.5)}
+label.f{display:block;font-weight:700;font-size:.85rem;margin:14px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+input,textarea,select{width:100%;font:inherit;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:13px 14px;transition:.2s}
+input::placeholder,textarea::placeholder{color:#7d81ad}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 4px rgba(34,211,238,.18)}
+select option{background:#14152e}
 textarea{resize:vertical}
-button{font:700 1rem Manrope,sans-serif;cursor:pointer;border:2px solid var(--ink);border-radius:10px;padding:11px 18px;background:var(--brand);color:#fff;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
-button:active:not(:disabled){transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
-button:disabled{opacity:.5;cursor:not-allowed}
-button.alt{background:#fff;color:var(--ink)}
-button.sun{background:var(--sun);color:var(--ink)}
-button.link{background:none;border:0;box-shadow:none;color:var(--brand);padding:4px;text-decoration:underline}
-button.sm{padding:6px 12px;font-size:.88rem;box-shadow:2px 2px 0 var(--ink)}
-button.danger{background:#fff;color:var(--bad)}
+input[type=file]{padding:10px;border-style:dashed;border-width:2px;cursor:pointer;color:var(--mut)}
+input[type=file]::file-selector-button{font:700 .9rem Manrope;border:0;border-radius:10px;padding:9px 14px;margin-right:10px;color:#fff;background:var(--g1);cursor:pointer}
+button{font:700 1rem Manrope,sans-serif;cursor:pointer;border:0;border-radius:14px;padding:13px 22px;background:var(--g1);color:#fff;box-shadow:0 8px 26px rgba(124,92,255,.45);transition:transform .15s,box-shadow .2s,filter .2s}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 12px 34px rgba(34,211,238,.4)}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.alt{background:rgba(255,255,255,.08);border:1px solid var(--line);box-shadow:none;color:var(--tx)}
+button.sun{background:var(--g2);color:#24102a;box-shadow:0 8px 26px rgba(255,95,162,.4)}
+button.link{background:none;box-shadow:none;color:var(--c);padding:6px;text-decoration:underline}
+button.sm{padding:8px 14px;font-size:.88rem;border-radius:11px}
+button.danger{color:var(--bad)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grow{flex:1;min-width:0}
-.mut{color:var(--mut);font-size:.92rem}
-.msg{margin:12px 0 0;padding:10px 12px;border-radius:10px;border:2px solid var(--ink);background:var(--sun);font-weight:700}
-.msg.err{background:#ffe3e3;color:#9d1c20}
-.hero{display:grid;gap:24px;align-items:center;padding-top:8px}
-@media(min-width:760px){.hero{grid-template-columns:1.1fr .9fr}}
-.tabs{display:flex;gap:8px;margin-bottom:18px;overflow-x:auto;padding:2px 2px 8px}
-.tabs button{white-space:nowrap;background:#fff;color:var(--ink)}
-.tabs button.on{background:var(--ink);color:#fff}
-.qb{border:2px solid var(--ink);border-radius:12px;padding:14px;margin:14px 0;background:#f8f9ff}
-.qb-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.opt{display:flex;align-items:center;gap:10px;margin-top:8px}
+.mut{color:var(--mut);font-size:.95rem}
+.msg{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--sun);color:#1b1230;font-weight:700}
+.msg.err{background:#ffd9dc;color:#7a1118}
+.hero{display:grid;gap:30px;align-items:center;padding-top:10px}
+@media(min-width:760px){.hero{grid-template-columns:1.15fr .85fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips span{padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:700;font-size:.85rem}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);margin-bottom:20px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tabs button{padding:11px 4px;font-size:.82rem;border-radius:99px;background:none;box-shadow:none;color:var(--mut)}
+.tabs button.on{background:var(--g1);color:#fff;box-shadow:0 6px 22px rgba(124,92,255,.55)}
+.qb{border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;background:rgba(255,255,255,.04);animation:rise .4s both}
+.qb-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.opt{display:flex;align-items:center;gap:10px;margin-top:10px}
 .opt input[type=radio]{width:22px;height:22px;accent-color:var(--ok);flex:none;padding:0}
-.L{font:800 1rem "Bricolage Grotesque";width:28px;height:28px;border-radius:50%;background:var(--sun);border:2px solid var(--ink);display:grid;place-items:center;flex:none}
-.link-box{display:flex;gap:8px;margin-top:10px}
-.link-box input{font-size:.85rem;padding:8px 10px}
+.L{font:800 1rem "Bricolage Grotesque";width:30px;height:30px;border-radius:50%;background:var(--g2);color:#24102a;display:grid;place-items:center;flex:none}
+.link-box{display:flex;gap:8px;margin-top:12px}
+.link-box input{font-size:.85rem;padding:10px 12px}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
-th{font-size:.85rem;color:var(--mut)}
-.pill{display:inline-block;padding:2px 10px;border:2px solid var(--ink);border-radius:99px;font-weight:700;font-size:.85rem;background:var(--sun)}
-.pill.g{background:#c8f2df}.pill.r{background:#ffd9da}
-.bars{display:flex;gap:4px;margin-bottom:18px}
-.bars span{flex:1;height:12px;border:2px solid var(--ink);border-radius:6px;background:#fff}
-.bars span.d{background:var(--brand)}.bars span.c{background:var(--sun)}
-.ans{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;color:var(--ink);margin-top:10px;padding:14px}
-.ans.sel{background:var(--sun)}
-.big{font:800 4.5rem/1 "Bricolage Grotesque",sans-serif}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
+th{font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+tr:hover td{background:rgba(255,255,255,.04)}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:800;font-size:.85rem;background:var(--sun);color:#1b1230}
+.pill.g{background:var(--ok)}.pill.r{background:#ff8c93}
+details summary{cursor:pointer;padding:6px 0}
+.bars{display:flex;gap:5px;margin-bottom:20px}
+.bars span{flex:1;height:8px;border-radius:6px;background:rgba(255,255,255,.12);transition:.4s}
+.bars span.d{background:var(--g1);box-shadow:0 0 12px rgba(34,211,238,.6)}.bars span.c{background:var(--g2);box-shadow:0 0 14px rgba(255,210,63,.7)}
+.ans{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx);margin-top:12px;padding:16px;box-shadow:none;font-weight:600}
+.ans.sel{background:rgba(124,92,255,.28);border-color:var(--c);box-shadow:0 0 0 3px rgba(34,211,238,.25),0 10px 30px rgba(124,92,255,.4)}
+#sQ{font-size:1.45rem}
+.big{font:800 5.5rem/1 "Bricolage Grotesque",sans-serif;background:var(--g2);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 30px rgba(255,95,162,.5))}
 .center{text-align:center}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;z-index:9;max-width:90vw}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#0a0b1f;padding:12px 20px;border-radius:14px;font-weight:800;z-index:30;max-width:90vw;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:25}
+.confetti i{position:absolute;top:-20px;width:9px;height:15px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -89,6 +115,7 @@ th{font-size:.85rem;color:var(--mut)}
     <div>
       <h1>Test tuzing, havolani ulashing, natijani koʻring.</h1>
       <p class="mut">Oʻqituvchilar uchun: savollarni yozing, tayyor havolani oʻquvchilarga yuboring. Ball avtomatik hisoblanadi va sizning profilingizda saqlanadi.</p>
+      <div class="chips"><span>✦ Fayldan AI bilan test</span><span>🔗 Bir havola</span><span>📊 Avto natija</span></div>
     </div>
     <form class="card" id="authForm">
       <h2 id="authTitle">Tizimga kirish</h2>
@@ -347,7 +374,7 @@ $("#aiGo").onclick = async () => {
     if (e2) throw e2;
     const link = linkOf(row.id), g = data.guessed || [];
     note(msg, "");
-    out.innerHTML = `<div class="msg" style="background:#c8f2df">Tayyor! ${qs.length} ta savol topildi: <b>${esc(title)}</b></div>
+    out.innerHTML = `<div class="msg" style="background:#b8f5dc">Tayyor! ${qs.length} ta savol topildi: <b>${esc(title)}</b></div>
       ${g.length ? `<div class="msg err">Faylda toʻgʻri javobi koʻrsatilmagan ${g.length} ta savolni AI oʻzi yechdi. Pastdagi roʻyxatda tekshirib chiqing.</div>` : ""}
       <div class="link-box"><input readonly value="${esc(link)}" aria-label="Test havolasi"><button class="sm" data-l="${esc(link)}">Nusxalash</button></div>
       <details style="margin-top:12px"><summary><b>Savollarni tekshirish</b></summary>${qs.map((q, i) => `<div class="qb"><b>${i+1}. ${esc(q.q)}</b>${g.includes(i) ? ` <span class="pill r">AI aniqladi</span>` : ""}${q.options.map((o, j) => `<div style="margin-top:6px;${j === q.correct ? "color:var(--ok);font-weight:800" : ""}">${LET[j]}) ${esc(o)}${j === q.correct ? " ✓" : ""}</div>`).join("")}</div>`).join("")}</details>`;
@@ -447,6 +474,11 @@ $("#sOpts").onclick = e => {
 };
 $("#sNext").onclick = () => { if (idx < T.questions.length - 1) { idx++; drawQ(); } else finish(); };
 
+function confetti(){
+  const c = document.createElement("div"); c.className = "confetti"; const col = ["#7c5cff","#22d3ee","#ff5fa2","#ffd23f","#34e8a0"];
+  for (let i = 0; i < 70; i++) { const e = document.createElement("i"); e.style.cssText = `left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${Math.random()*.7}s;animation-duration:${2.2+Math.random()*2}s`; c.appendChild(e); }
+  document.body.appendChild(c); setTimeout(() => c.remove(), 5200);
+}
 let payload = null;
 async function finish(){
   const score = T.questions.reduce((s, q, i) => s + (picked[i] === q.correct ? 1 : 0), 0), total = T.questions.length;
@@ -455,6 +487,7 @@ async function finish(){
   const p = Math.round(score / total * 100);
   $("#sWho").textContent = name + " · " + grp; $("#sScore").textContent = `${score}/${total}`;
   $("#sPct").textContent = p >= 85 ? `Ajoyib natija! ${p}%` : p >= 60 ? `Yaxshi! ${p}%` : `${p}% — yana urinib koʻring`;
+  if (p >= 60) confetti();
   send();
 }
 async function send(){
