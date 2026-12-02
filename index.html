@@ -504,20 +504,23 @@ $("#rExport").onclick = () => {
 };
 
 /* ---------- OʻQUVCHI ---------- */
-let T = null, idx = 0, picked = [], name = "", grp = "";
+let T = null, T0 = null, idx = 0, picked = [], name = "", grp = "";
+function shuf(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 async function loadTest(){
   if (!sb) { $("#sLoad").textContent = "Sayt hali sozlanmagan (Supabase kalitlari kiritilmagan)."; return; }
   // Supabase: testni id boʻyicha oʻqish (hamma oʻqiy oladi)
   const { data, error } = await sb.from("tests").select("id,title,questions").eq("id", testId).maybeSingle();
   if (error || !data || !data.questions?.length) { $("#sLoad").textContent = "Test topilmadi. Havolani tekshiring."; return; }
-  T = data; $("#sLoad").hidden = true; $("#sIntro").hidden = false;
+  T = data; T0 = data.questions; $("#sLoad").hidden = true; $("#sIntro").hidden = false;
   $("#sTitle").textContent = T.title; $("#sCount").textContent = T.questions.length + " ta savol";
 }
 $("#sStart").onclick = () => {
   name = $("#sName").value.trim(); grp = $("#sGroup").value.trim();
   if (name.length < 2) return note($("#sIntroMsg"), "Familiya va ismingizni kiriting.", true);
   if (!grp) return note($("#sIntroMsg"), "Guruhingizni kiriting.", true);
-  $("#sIntro").hidden = true; $("#sQuiz").hidden = false; idx = 0; picked = []; drawQ();
+  $("#sIntro").hidden = true; $("#sQuiz").hidden = false; idx = 0; picked = [];
+  T.questions = shuf(T0);   // har oʻquvchiga savollar tartibi aralashadi
+  drawQ();
 };
 function drawQ(){
   const q = T.questions[idx];
