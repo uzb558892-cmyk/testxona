@@ -438,7 +438,19 @@ details summary{cursor:pointer;padding:8px 0;font-weight:600}
             <div class="grow" style="min-width:150px"><label class="f" for="tpLevel">Sinf / daraja (ixtiyoriy)</label>
               <input id="tpLevel" maxlength="100" placeholder="Masalan: 7-sinf"></div>
           </div>
-          <div class="row" style="margin-top:18px"><button class="btn vio" id="tpGo" type="button"><b data-i="sparkles"></b>Test tuzish</button></div>
+          <div class="row" style="margin-top:18px;gap:10px;flex-wrap:wrap">
+  <button class="btn vio" id="tpGo" type="button"><b data-i="sparkles"></b>Test tuzish</button>
+  <button class="btn ghost" id="aiKeysToggle" type="button">AI kalitlar</button>
+</div>
+<div id="aiKeysBox" class="card" hidden style="margin-top:14px;padding:14px">
+  <label class="f" for="aiKeysInput">Gemini API kalitlari (5–6 ta kalitni vergul yoki yangi qatordan kiriting)</label>
+  <textarea id="aiKeysInput" rows="3" placeholder="AIzaSy..., AIzaSy..., AIzaSy..."></textarea>
+  <div class="row" style="margin-top:10px;gap:8px">
+    <button class="btn sm vio" id="aiKeysSave" type="button">Saqlash</button>
+    <button class="btn sm ghost" id="aiKeysClear" type="button">Tozalash</button>
+  </div>
+  <div id="aiKeysStatus" class="mut" style="margin-top:8px;font-size:13px"></div>
+</div>
           <div id="tpMsg" class="msg" hidden></div>
           <div id="tpOut" hidden></div>
         </div>
@@ -544,6 +556,17 @@ details summary{cursor:pointer;padding:8px 0;font-weight:600}
         <div class="card" style="margin-top:18px">
           <div class="row"><div class="grow"><h3 style="margin:0">Hisobdan chiqish</h3><p class="mut" style="margin:0">Bu qurilmada sessiya yopiladi.</p></div>
           <button class="btn ghost danger" id="btnOut2"><b data-i="logout"></b>Chiqish</button></div>
+        </div>
+        <div class="card" style="margin-top:18px" id="setAiKeysCard">
+          <h3 style="margin:0 0 6px">AI API kalitlar (Gemini)</h3>
+          <p class="mut" style="margin:0 0 12px">5–6 ta Google akkauntdan olingan kalitlarni vergul yoki yangi qatordan kiriting. Bir kalit limiti tugasa, keyingisi navbat bilan ishlaydi.</p>
+          <label class="f" for="setAiKeysInput">API kalitlar ro‘yxati</label>
+          <textarea id="setAiKeysInput" rows="3" placeholder="AQ.Ab8RN6..., AQ.Ab8RN6..."></textarea>
+          <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+            <button class="btn sm vio" id="setAiKeysSave" type="button">Kalitlarni saqlash</button>
+            <button class="btn sm ghost" id="setAiKeysClear" type="button">Tozalash</button>
+          </div>
+          <div id="setAiKeysStatus" class="mut" style="margin-top:8px;font-size:13px"></div>
         </div>
         <div class="row" style="margin-top:6px"><button class="btn link" data-go="help"><b data-i="help"></b>Yordam</button><button class="btn link" data-go="people"><b data-i="users"></b>Ishtirokchilar</button></div>
       </section>
@@ -968,9 +991,75 @@ async function fileToPayload(f){
   }
   return { text: await f.text() };   // txt, csv
 }
+const AI_KEYS_STORAGE = "testxona_gemini_keys";
+
+function getSavedAiKeys() {
+  const raw = localStorage.getItem(AI_KEYS_STORAGE) || "";
+  return [...new Set(raw.split(/[\s,;]+/).map(k => k.trim()).filter(Boolean))];
+}
+
+function updateAiKeysStatus() {
+  const keys = getSavedAiKeys();
+  const text = keys.length
+    ? `${keys.length} ta API kalit saqlangan (limit tugasa navbat bilan almashadi).`
+    : "Saqlangan kalit yo‘q — serverdagi standart kalit ishlatiladi.";
+  const st = $("#aiKeysStatus");
+  if (st) st.textContent = text;
+  const setSt = $("#setAiKeysStatus");
+  if (setSt) setSt.textContent = text;
+  const setInp = $("#setAiKeysInput");
+  if (setInp && document.activeElement !== setInp) {
+    setInp.value = localStorage.getItem(AI_KEYS_STORAGE) || "";
+  }
+}
+
+$("#setAiKeysSave").onclick = () => {
+  const val = $("#setAiKeysInput").value.trim();
+  const keys = [...new Set(val.split(/[\s,;]+/).map(k => k.trim()).filter(Boolean))];
+  if (keys.length) localStorage.setItem(AI_KEYS_STORAGE, keys.join(", "));
+  else localStorage.removeItem(AI_KEYS_STORAGE);
+  updateAiKeysStatus();
+  toast(keys.length ? `${keys.length} ta kalit saqlandi` : "Kalitlar tozalandi");
+};
+
+$("#setAiKeysClear").onclick = () => {
+  localStorage.removeItem(AI_KEYS_STORAGE);
+  $("#setAiKeysInput").value = "";
+  updateAiKeysStatus();
+  toast("Kalitlar tozalandi");
+};
+
+$("#aiKeysToggle").onclick = () => {
+  const box = $("#aiKeysBox");
+  box.hidden = !box.hidden;
+  if (!box.hidden) {
+    $("#aiKeysInput").value = localStorage.getItem(AI_KEYS_STORAGE) || "";
+    updateAiKeysStatus();
+  }
+};
+
+$("#aiKeysSave").onclick = () => {
+  const val = $("#aiKeysInput").value.trim();
+  const keys = [...new Set(val.split(/[\s,;]+/).map(k => k.trim()).filter(Boolean))];
+  if (keys.length) localStorage.setItem(AI_KEYS_STORAGE, keys.join(", "));
+  else localStorage.removeItem(AI_KEYS_STORAGE);
+  updateAiKeysStatus();
+  toast(keys.length ? `${keys.length} ta kalit saqlandi` : "Kalitlar tozalandi");
+};
+
+$("#aiKeysClear").onclick = () => {
+  localStorage.removeItem(AI_KEYS_STORAGE);
+  $("#aiKeysInput").value = "";
+  updateAiKeysStatus();
+  toast("Kalitlar tozalandi");
+};
+
+updateAiKeysStatus();
+
 async function callAi(body){
-  // Supabase Edge Function "ai-test": AI kaliti serverda, brauzerda emas
-  const { data, error } = await sb.functions.invoke("ai-test", { body });
+  const savedKeys = getSavedAiKeys();
+  const payload = savedKeys.length ? { ...body, api_keys: savedKeys.join(",") } : body;
+  const { data, error } = await sb.functions.invoke("ai-test", { body: payload });
   if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (_) {} throw new Error(m); }
   if (data?.error) throw new Error(data.error);
   return data;
