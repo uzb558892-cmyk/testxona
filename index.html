@@ -428,6 +428,7 @@ details summary{cursor:pointer;padding:8px 0;font-weight:600}
         <div class="methods" id="methodPick" style="margin-bottom:18px">
           <button class="mcard m-topic" data-m2="topic"><span class="mi"><b data-i="brain"></b></span><b>Mavzu boʻyicha AI</b><span class="d">Mavzu yozing, AI savollarni tuzadi.</span></button>
           <button class="mcard m-file" data-m2="file"><span class="mi"><b data-i="upload"></b></span><b>Fayl orqali AI</b><span class="d">Word, PDF, Excel yoki matn fayli.</span></button>
+          <button class="mcard m-topic" data-m2="photo"><span class="mi"><b data-i="sparkles"></b></span><b>Rasm orqali AI</b><span class="d">Kitob, doska yoki konspekt rasmidan test.</span></button>
           <button class="mcard m-manual" data-m2="manual"><span class="mi"><b data-i="penLine"></b></span><b>Qoʻlda yaratish</b><span class="d">Savollarni oʻzingiz kiriting.</span></button>
         </div>
 
@@ -462,6 +463,26 @@ details summary{cursor:pointer;padding:8px 0;font-weight:600}
           <div class="row" style="margin-top:18px"><button class="btn vio" id="aiGo" type="button"><b data-i="sparkles"></b>AI bilan yaratish</button></div>
           <div id="aiMsg" class="msg" hidden></div>
           <div id="aiOut" hidden></div>
+        </div>
+
+        <div class="card panel" id="m-photo" hidden>
+          <div class="card-h"><h2><b data-i="sparkles"></b>Rasm orqali AI test</h2></div>
+          <p class="mut">Kitob sahifasi, doska yoki konspektni rasmga oling yoki galereyadan tanlang (5 tagacha rasm). AI matnni oʻqib, tayyor test tuzadi.</p>
+          <label class="f" for="phTitle">Test nomi (ixtiyoriy)</label>
+          <input id="phTitle" maxlength="200" placeholder="Boʻsh qolsa, AI rasmdan mavzu nomini topadi">
+          <div class="row" style="align-items:flex-end">
+            <div class="grow" style="min-width:150px"><label class="f" for="phCount">Savollar soni</label>
+              <select id="phCount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
+            <div class="grow" style="min-width:150px"><label class="f" for="phLevel">Sinf / izoh (ixtiyoriy)</label>
+              <input id="phLevel" maxlength="100" placeholder="Masalan: 8-sinf yoki faqat formulalar"></div>
+          </div>
+          <label class="f" for="phFiles">Rasmlar (JPG, PNG, WEBP — 5 tagacha)</label>
+          <label class="drop" for="phFiles"><b data-i="fileUp"></b><b id="phFileName">Rasmga olish yoki galereyadan tanlash</b><small>Bir nechta sahifani birga tanlash mumkin</small></label>
+          <input id="phFiles" class="sr" type="file" accept="image/*" multiple>
+          <div id="phPreview" class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"></div>
+          <div class="row" style="margin-top:18px"><button class="btn vio" id="phGo" type="button"><b data-i="sparkles"></b>Rasmdan test tuzish</button></div>
+          <div id="phMsg" class="msg" hidden></div>
+          <div id="phOut" hidden></div>
         </div>
 
         <div class="card panel" id="m-manual" hidden>
@@ -1086,6 +1107,134 @@ $("#aiGo").onclick = async () => {
   } catch (e) { note(msg, "Xato: " + (e.message || e), true); }
   loader(false); btn.disabled = false;
 };
+function compressImageToBase64(file, maxDim = 1600, quality = 0.82){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Rasmni oʻqib boʻlmadi"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Rasm formati qoʻllab-quvvatlanmaydi"));
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+        resolve({ mimeType: "image/jpeg", data: dataUrl.split(",")[1], preview: dataUrl });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function generateTestFromImages(files, count, level){
+  const keys = getSavedAiKeys();
+  if (!keys.length) {
+    throw new Error("Avval Sozlamalar boʻlimida kamida bitta Gemini API kalit kiriting.");
+  }
+  const images = [];
+  for (const f of files) {
+    images.push(await compressImageToBase64(f));
+  }
+  const prompt = `Sen tajribali oʻqituvchisan. Yuklangan rasm(lar)dagi matn, jadval yoki formulalarni diqqat bilan oʻqi va shu material asosida oʻzbek tilida ${count} ta sifatli test savoli tuz.${level ? " Daraja/izoh: " + level + "." : ""}
+Agar rasmda tayyor test savollari berilgan boʻlsa, ularni aniq ajratib ol va toʻgʻri javobini belgilab ber. Agar darslik matni/konspekt boʻlsa, mazmunidan ${count} ta savol tuz.
+Javobni FAQAT quyidagi JSON formatida qaytar (boshqa hech qanday matn yoki markdown yozma):
+{
+  "title": "Mavzuga mos qisqa test nomi",
+  "questions": [
+    {
+      "q": "Savol matni",
+      "options": ["A variant", "B variant", "C variant", "D variant"],
+      "correct": 0
+    }
+  ]
+}
+Qoidalar: har bir savolda 4 ta variant boʻlsin, "correct" toʻgʻri javobning 0 dan 3 gacha boʻlgan indeksi boʻlsin.`;
+
+  const parts = [{ text: prompt }];
+  for (const im of images) {
+    parts.push({ inlineData: { mimeType: im.mimeType, data: im.data } });
+  }
+
+  let lastErr = null;
+  for (const key of keys) {
+    try {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            temperature: 0.4,
+            responseMimeType: "application/json"
+          }
+        })
+      });
+      const json = await resp.json();
+      if (!resp.ok) {
+        throw new Error(json?.error?.message || ("HTTP " + resp.status));
+      }
+      const rawText = json?.candidates?.[0]?.content?.parts?.map(x => x.text || "").join("") || "";
+      const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+      const parsed = JSON.parse(cleaned);
+      if (Array.isArray(parsed.questions) && parsed.questions.length) {
+        parsed.questions = parsed.questions.map(item => ({
+          q: String(item.q || "").trim(),
+          options: Array.isArray(item.options) ? item.options.map(o => String(o).trim()).filter(Boolean).slice(0, 6) : [],
+          correct: Number.isInteger(item.correct) ? item.correct : 0
+        })).filter(item => item.q && item.options.length >= 2);
+        return parsed;
+      }
+      throw new Error("Rasmdan savollar ajratib boʻlmadi.");
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error("Gemini API bilan bogʻlanib boʻlmadi.");
+}
+
+$("#phFiles").onchange = () => {
+  const list = Array.from($("#phFiles").files || []).slice(0, 5);
+  $("#phFileName").textContent = list.length ? `${list.length} ta rasm tanlandi` : "Rasmga olish yoki galereyadan tanlash";
+  const prev = $("#phPreview");
+  prev.innerHTML = "";
+  list.forEach(f => {
+    const url = URL.createObjectURL(f);
+    const img = document.createElement("img");
+    img.src = url;
+    img.style.cssText = "width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--bd)";
+    prev.appendChild(img);
+  });
+};
+
+$("#phGo").onclick = async () => {
+  const files = Array.from($("#phFiles").files || []).slice(0, 5);
+  const msg = $("#phMsg"), out = $("#phOut"), btn = $("#phGo");
+  out.hidden = true; note(msg, "");
+  if (!files.length) return note(msg, "Avval kamida bitta rasm tanlang yoki rasmga oling.", true);
+  btn.disabled = true; loader(true, "topic");
+  try {
+    const data = await generateTestFromImages(files, +$("#phCount").value, $("#phLevel").value.trim());
+    const qs = data.questions || [];
+    if (!qs.length) throw new Error("Rasmdan savollar topilmadi. Tiniqroq rasm yuklang.");
+    const title = $("#phTitle").value.trim() || data.title || "Rasmdan tuzilgan test";
+    const id = await saveAiTest(title, qs);
+    showAiResult(out, id, title, qs, [], "Savollar rasmdan oʻqib tuzildi. Oʻquvchilarga yuborishdan oldin toʻgʻri javoblarni (yashil belgi) tekshirib chiqing.");
+    $("#phFiles").value = "";
+    $("#phFileName").textContent = "Rasmga olish yoki galereyadan tanlash";
+    $("#phPreview").innerHTML = "";
+  } catch (e) {
+    note(msg, "Xato: " + (e.message || e), true);
+  }
+  loader(false); btn.disabled = false;
+};
+
 $("#tpGo").onclick = async () => {
   const topic = $("#tpTopic").value.trim(), msg = $("#tpMsg"), out = $("#tpOut"), btn = $("#tpGo");
   out.hidden = true; note(msg, "");
